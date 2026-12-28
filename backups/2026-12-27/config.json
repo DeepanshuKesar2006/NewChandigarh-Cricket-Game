@@ -1,0 +1,1594 @@
+{
+    "application_properties": {
+        "i18nAssets": [],
+        "useTouch": true,
+        "layerOrder": [
+            {
+                "layer": 0,
+                "enabled": true,
+                "transparent": false
+            },
+            {
+                "layer": 1,
+                "enabled": true,
+                "transparent": false
+            },
+            {
+                "layer": 2,
+                "enabled": true,
+                "transparent": false
+            },
+            {
+                "layer": 0,
+                "enabled": true,
+                "transparent": true
+            },
+            {
+                "layer": 3,
+                "enabled": true,
+                "transparent": false
+            },
+            {
+                "layer": 3,
+                "enabled": true,
+                "transparent": true
+            },
+            {
+                "layer": 4,
+                "enabled": true,
+                "transparent": true
+            }
+        ],
+        "externalScripts": [],
+        "height": 720,
+        "vr": false,
+        "useModelV2": false,
+        "antiAlias": true,
+        "layers": {
+            "0": {
+                "transparentSortMode": 3,
+                "opaqueSortMode": 2,
+                "name": "World"
+            },
+            "1": {
+                "transparentSortMode": 3,
+                "opaqueSortMode": 2,
+                "name": "Depth"
+            },
+            "2": {
+                "transparentSortMode": 3,
+                "opaqueSortMode": 0,
+                "name": "Skybox"
+            },
+            "3": {
+                "transparentSortMode": 3,
+                "opaqueSortMode": 0,
+                "name": "Immediate"
+            },
+            "4": {
+                "transparentSortMode": 1,
+                "opaqueSortMode": 1,
+                "name": "UI"
+            }
+        },
+        "width": 1280,
+        "useDevicePixelRatio": true,
+        "useKeyboard": true,
+        "maxAssetRetries": 5,
+        "powerPreference": "high-performance",
+        "batchGroups": [],
+        "preserveDrawingBuffer": false,
+        "useLegacyScripts": false,
+        "enableSharedArrayBuffer": false,
+        "fillMode": "FILL_WINDOW",
+        "scripts": [
+            324260707
+        ],
+        "useMouse": true,
+        "use3dPhysics": false,
+        "transparentCanvas": false,
+        "resolutionMode": "AUTO",
+        "loadingScreenScript": null,
+        "useGamepads": false,
+        "editor": {},
+        "enableWebGpu": true,
+        "enableGlslTranspilation": true,
+        "enableWebGl2": true,
+        "importMap": null,
+        "useLegacyAmmoPhysics": false,
+        "withCredentials": false,
+        "maxConcurrentRequests": 128,
+        "schema_version": 1,
+        "libraries": []
+    },
+    "scenes": [
+        {
+            "name": "Untitled",
+            "url": "scenes/untitled.json"
+        }
+    ],
+    "assets": {
+        "324152935": {
+            "name": "sky",
+            "type": "cubemap",
+            "file": {
+                "filename": "sky.png",
+                "size": 147883,
+                "hash": "9a07d61f34e67a5e96fb6e579ce5c813",
+                "url": "assets/Skybox/sky.png"
+            },
+            "data": {
+                "name": "New Cubemap",
+                "textures": [
+                    324152937,
+                    324152941,
+                    324152936,
+                    324152939,
+                    324152942,
+                    324152940
+                ],
+                "minFilter": 5,
+                "magFilter": 1,
+                "anisotropy": 1,
+                "rgbm": true
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152935"
+        },
+        "324152936": {
+            "name": "sky_posy.png",
+            "type": "texture",
+            "file": {
+                "filename": "sky_posy.png",
+                "hash": "f11af8966b2e0fe99e343108d777403d",
+                "size": 170046,
+                "variants": {},
+                "url": "assets/Skybox/sky_posy.png"
+            },
+            "data": {
+                "addressu": "repeat",
+                "addressv": "repeat",
+                "minfilter": "linear_mip_linear",
+                "magfilter": "linear",
+                "anisotropy": 1,
+                "rgbm": true,
+                "mipmaps": true,
+                "srgb": false
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152936"
+        },
+        "324152937": {
+            "name": "sky_posx.png",
+            "type": "texture",
+            "file": {
+                "filename": "sky_posx.png",
+                "hash": "bb45a6c2eed8c3763777eaed6f44527f",
+                "size": 172680,
+                "variants": {},
+                "url": "assets/Skybox/sky_posx.png"
+            },
+            "data": {
+                "addressu": "repeat",
+                "addressv": "repeat",
+                "minfilter": "linear_mip_linear",
+                "magfilter": "linear",
+                "anisotropy": 1,
+                "rgbm": true,
+                "mipmaps": true,
+                "srgb": false
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152937"
+        },
+        "324152939": {
+            "name": "sky_negy.png",
+            "type": "texture",
+            "file": {
+                "filename": "sky_negy.png",
+                "hash": "ff5cfefbc0d5d485bf9a0b9a31b25810",
+                "size": 152642,
+                "variants": {},
+                "url": "assets/Skybox/sky_negy.png"
+            },
+            "data": {
+                "addressu": "repeat",
+                "addressv": "repeat",
+                "minfilter": "linear_mip_linear",
+                "magfilter": "linear",
+                "anisotropy": 1,
+                "rgbm": true,
+                "mipmaps": true,
+                "srgb": false
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152939"
+        },
+        "324152940": {
+            "name": "sky_negz.png",
+            "type": "texture",
+            "file": {
+                "filename": "sky_negz.png",
+                "hash": "2be10e522c5e12bc0b791b48181895b9",
+                "size": 147065,
+                "variants": {},
+                "url": "assets/Skybox/sky_negz.png"
+            },
+            "data": {
+                "addressu": "repeat",
+                "addressv": "repeat",
+                "minfilter": "linear_mip_linear",
+                "magfilter": "linear",
+                "anisotropy": 1,
+                "rgbm": true,
+                "mipmaps": true,
+                "srgb": false
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152940"
+        },
+        "324152941": {
+            "name": "sky_negx.png",
+            "type": "texture",
+            "file": {
+                "filename": "sky_negx.png",
+                "hash": "34f64e48aa3125598094e24eeb02d574",
+                "size": 155167,
+                "variants": {},
+                "url": "assets/Skybox/sky_negx.png"
+            },
+            "data": {
+                "addressu": "repeat",
+                "addressv": "repeat",
+                "minfilter": "linear_mip_linear",
+                "magfilter": "linear",
+                "anisotropy": 1,
+                "rgbm": true,
+                "mipmaps": true,
+                "srgb": false
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152941"
+        },
+        "324152942": {
+            "name": "sky_posz.png",
+            "type": "texture",
+            "file": {
+                "filename": "sky_posz.png",
+                "hash": "53a9aab04b23a2e8f7be2d99115ca09d",
+                "size": 198593,
+                "variants": {},
+                "url": "assets/Skybox/sky_posz.png"
+            },
+            "data": {
+                "addressu": "repeat",
+                "addressv": "repeat",
+                "minfilter": "linear_mip_linear",
+                "magfilter": "linear",
+                "anisotropy": 1,
+                "rgbm": true,
+                "mipmaps": true,
+                "srgb": false
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324152942"
+        },
+        "324154334": {
+            "name": "NewChandigarh_Stadium_Blockout.mtl",
+            "type": "binary",
+            "file": {
+                "filename": "NewChandigarh_Stadium_Blockout.mtl",
+                "size": 1399,
+                "hash": "7e2eaafecefdf95ad66b7f553e9d145b",
+                "url": "assets/Skybox/NewChandigarh_Stadium_Blockout.mtl"
+            },
+            "data": null,
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324154334"
+        },
+        "324154368": {
+            "name": "defaultMat",
+            "type": "material",
+            "file": null,
+            "data": {
+                "blendType": 3,
+                "cull": 1,
+                "useLighting": true,
+                "twoSidedLighting": false,
+                "useMetalness": false,
+                "useMetalnessSpecularColor": false,
+                "depthWrite": true,
+                "glossInvert": false,
+                "clearCoatGlossInvert": false,
+                "sheenGlossInvert": false,
+                "useDynamicRefraction": false,
+                "useSheen": false,
+                "specularTint": false,
+                "useIridescence": false,
+                "diffuseVertexColor": false,
+                "diffuseVertexColorChannel": "rgb",
+                "emissiveVertexColor": false,
+                "emissiveVertexColorChannel": "rgb",
+                "specularVertexColor": false,
+                "specularVertexColorChannel": "rgb",
+                "metalness": 1,
+                "shininess": 39.2903,
+                "opacity": 1,
+                "bumpMapFactor": 1,
+                "reflectivity": 1,
+                "alphaTest": 0,
+                "clearCoat": 0,
+                "clearCoatGloss": 1,
+                "clearCoatBumpiness": 1,
+                "specularityFactor": 1,
+                "refractionIndex": 0.666667,
+                "refraction": 0,
+                "sheenGloss": 0,
+                "thickness": 0,
+                "attenuationDistance": 0,
+                "emissiveIntensity": 1,
+                "iridescence": 0,
+                "iridescenceRefractionIndex": 0.666667,
+                "iridescenceThicknessMin": 0,
+                "iridescenceThicknessMax": 0,
+                "ambientTint": true,
+                "diffuseTint": true,
+                "emissiveTint": true,
+                "metalnessTint": true,
+                "sheenTint": true,
+                "sheenGlossTint": true,
+                "ambient": [
+                    0.481157,
+                    0.481157,
+                    0.481157
+                ],
+                "diffuse": [
+                    0.903545,
+                    0.903545,
+                    0.903545
+                ],
+                "emissive": [
+                    0,
+                    0,
+                    0
+                ],
+                "specular": [
+                    0.481157,
+                    0.481157,
+                    0.481157
+                ],
+                "sheen": [
+                    1,
+                    1,
+                    1
+                ],
+                "attenuation": [
+                    1,
+                    1,
+                    1
+                ],
+                "aoMap": null,
+                "aoMapChannel": "r",
+                "aoMapUv": 0,
+                "aoMapTiling": [
+                    1,
+                    1
+                ],
+                "aoMapOffset": [
+                    0,
+                    0
+                ],
+                "aoMapRotation": 0,
+                "aoVertexColor": false,
+                "aoVertexColorChannel": "g",
+                "aoIntensity": 1,
+                "diffuseMap": null,
+                "diffuseMapChannel": "rgb",
+                "diffuseMapUv": 0,
+                "diffuseMapTiling": [
+                    1,
+                    1
+                ],
+                "diffuseMapOffset": [
+                    0,
+                    0
+                ],
+                "diffuseMapRotation": 0,
+                "specularMap": null,
+                "specularMapChannel": "rgb",
+                "specularMapUv": 0,
+                "specularMapTiling": [
+                    1,
+                    1
+                ],
+                "specularMapOffset": [
+                    0,
+                    0
+                ],
+                "specularMapRotation": 0,
+                "specularAntialias": true,
+                "occludeSpecular": 1,
+                "specularityFactorMap": null,
+                "specularityFactorMapChannel": "r",
+                "specularityFactorMapUv": 0,
+                "specularityFactorMapTiling": [
+                    1,
+                    1
+                ],
+                "specularityFactorMapOffset": [
+                    0,
+                    0
+                ],
+                "specularityFactorMapRotation": 0,
+                "specularityFactorTint": false,
+                "specularityFactorVertexColor": false,
+                "specularityFactorVertexColorChannel": "g",
+                "enableGGXSpecular": false,
+                "anisotropyMap": null,
+                "anisotropyMapUv": 0,
+                "anisotropyMapTiling": [
+                    1,
+                    1
+                ],
+                "anisotropyMapOffset": [
+                    0,
+                    0
+                ],
+                "anisotropyMapRotation": 0,
+                "anisotropyIntensity": 0,
+                "anisotropyRotation": 0,
+                "metalnessMap": null,
+                "metalnessMapChannel": "r",
+                "metalnessMapUv": 0,
+                "metalnessMapTiling": [
+                    1,
+                    1
+                ],
+                "metalnessMapOffset": [
+                    0,
+                    0
+                ],
+                "metalnessMapRotation": 0,
+                "metalnessVertexColor": false,
+                "metalnessVertexColorChannel": "g",
+                "conserveEnergy": true,
+                "glossMap": null,
+                "glossMapChannel": "r",
+                "glossMapUv": 0,
+                "glossMapTiling": [
+                    1,
+                    1
+                ],
+                "glossMapOffset": [
+                    0,
+                    0
+                ],
+                "glossMapRotation": 0,
+                "glossVertexColor": false,
+                "glossVertexColorChannel": "g",
+                "clearCoatMap": null,
+                "clearCoatMapChannel": "r",
+                "clearCoatMapUv": 0,
+                "clearCoatMapTiling": [
+                    1,
+                    1
+                ],
+                "clearCoatMapOffset": [
+                    0,
+                    0
+                ],
+                "clearCoatMapRotation": 0,
+                "clearCoatVertexColor": false,
+                "clearCoatVertexColorChannel": "r",
+                "clearCoatGlossMap": null,
+                "clearCoatGlossMapChannel": "r",
+                "clearCoatGlossMapUv": 0,
+                "clearCoatGlossMapTiling": [
+                    1,
+                    1
+                ],
+                "clearCoatGlossMapOffset": [
+                    0,
+                    0
+                ],
+                "clearCoatGlossMapRotation": 0,
+                "clearCoatGlossVertexColor": false,
+                "clearCoatGlossVertexColorChannel": "r",
+                "clearCoatNormalMap": null,
+                "clearCoatNormalMapUv": 0,
+                "clearCoatNormalMapTiling": [
+                    1,
+                    1
+                ],
+                "clearCoatNormalMapOffset": [
+                    0,
+                    0
+                ],
+                "clearCoatNormalMapRotation": 0,
+                "sheenMap": null,
+                "sheenMapChannel": "rgb",
+                "sheenMapUv": 0,
+                "sheenMapTiling": [
+                    1,
+                    1
+                ],
+                "sheenMapOffset": [
+                    0,
+                    0
+                ],
+                "sheenMapRotation": 0,
+                "sheenVertexColor": false,
+                "sheenVertexColorChannel": "rgb",
+                "sheenGlossMap": null,
+                "sheenGlossMapChannel": "r",
+                "sheenGlossMapUv": 0,
+                "sheenGlossMapTiling": [
+                    1,
+                    1
+                ],
+                "sheenGlossMapOffset": [
+                    0,
+                    0
+                ],
+                "sheenGlossMapRotation": 0,
+                "sheenGlossVertexColor": false,
+                "sheenGlossVertexColorChannel": "g",
+                "diffuseTransmission": 0,
+                "diffuseTransmissionMap": null,
+                "diffuseTransmissionMapChannel": "g",
+                "diffuseTransmissionMapUv": 0,
+                "diffuseTransmissionMapTiling": [
+                    1,
+                    1
+                ],
+                "diffuseTransmissionMapOffset": [
+                    0,
+                    0
+                ],
+                "diffuseTransmissionMapRotation": 0,
+                "diffuseTransmissionVertexColor": false,
+                "diffuseTransmissionVertexColorChannel": "g",
+                "diffuseTransmissionColor": [
+                    1,
+                    1,
+                    1
+                ],
+                "diffuseTransmissionColorMap": null,
+                "diffuseTransmissionColorMapChannel": "rgb",
+                "diffuseTransmissionColorMapUv": 0,
+                "diffuseTransmissionColorMapTiling": [
+                    1,
+                    1
+                ],
+                "diffuseTransmissionColorMapOffset": [
+                    0,
+                    0
+                ],
+                "diffuseTransmissionColorMapRotation": 0,
+                "diffuseTransmissionColorVertexColor": false,
+                "diffuseTransmissionColorVertexColorChannel": "rgb",
+                "emissiveMap": null,
+                "emissiveMapChannel": "rgb",
+                "emissiveMapUv": 0,
+                "emissiveMapTiling": [
+                    1,
+                    1
+                ],
+                "emissiveMapOffset": [
+                    0,
+                    0
+                ],
+                "emissiveMapRotation": 0,
+                "normalMap": null,
+                "normalMapUv": 0,
+                "normalMapTiling": [
+                    1,
+                    1
+                ],
+                "normalMapOffset": [
+                    0,
+                    0
+                ],
+                "normalMapRotation": 0,
+                "refractionMap": null,
+                "refractionMapChannel": "r",
+                "refractionMapUv": 0,
+                "refractionMapTiling": [
+                    1,
+                    1
+                ],
+                "refractionMapOffset": [
+                    0,
+                    0
+                ],
+                "refractionMapRotation": 0,
+                "refractionVertexColor": false,
+                "refractionVertexColorChannel": "r",
+                "dispersion": 0,
+                "thicknessMap": null,
+                "thicknessMapChannel": "r",
+                "thicknessMapUv": 0,
+                "thicknessMapTiling": [
+                    1,
+                    1
+                ],
+                "thicknessMapOffset": [
+                    0,
+                    0
+                ],
+                "thicknessMapRotation": 0,
+                "thicknessVertexColor": false,
+                "thicknessVertexColorChannel": "r",
+                "iridescenceMap": null,
+                "iridescenceMapChannel": "r",
+                "iridescenceMapUv": 0,
+                "iridescenceMapTiling": [
+                    1,
+                    1
+                ],
+                "iridescenceMapOffset": [
+                    0,
+                    0
+                ],
+                "iridescenceMapRotation": 0,
+                "iridescenceThicknessMap": null,
+                "iridescenceThicknessMapChannel": "r",
+                "iridescenceThicknessMapUv": 0,
+                "iridescenceThicknessMapTiling": [
+                    1,
+                    1
+                ],
+                "iridescenceThicknessMapOffset": [
+                    0,
+                    0
+                ],
+                "iridescenceThicknessMapRotation": 0,
+                "heightMap": null,
+                "heightMapChannel": "r",
+                "heightMapUv": 0,
+                "heightMapTiling": [
+                    1,
+                    1
+                ],
+                "heightMapOffset": [
+                    0,
+                    0
+                ],
+                "heightMapRotation": 0,
+                "heightMapFactor": 1,
+                "heightMapBase": 0.5,
+                "parallaxMode": "offset",
+                "parallaxSamples": 16,
+                "parallaxShadowSamples": 0,
+                "alphaToCoverage": false,
+                "alphaFade": 1,
+                "alphaDither": 1,
+                "opacityMap": null,
+                "opacityMapChannel": "r",
+                "opacityMapUv": 0,
+                "opacityMapTiling": [
+                    1,
+                    1
+                ],
+                "opacityMapOffset": [
+                    0,
+                    0
+                ],
+                "opacityMapRotation": 0,
+                "opacityVertexColor": false,
+                "opacityVertexColorChannel": "a",
+                "opacityFadesSpecular": true,
+                "opacityDither": "none",
+                "opacityShadowDither": "none",
+                "sphereMap": null,
+                "cubeMap": null,
+                "cubeMapProjection": 0,
+                "cubeMapProjectionBox": {
+                    "center": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "halfExtents": [
+                        0.5,
+                        0.5,
+                        0.5
+                    ]
+                },
+                "lightMap": null,
+                "lightMapChannel": "rgb",
+                "lightMapUv": 0,
+                "lightMapTiling": [
+                    1,
+                    1
+                ],
+                "lightMapOffset": [
+                    0,
+                    0
+                ],
+                "lightMapRotation": 0,
+                "lightVertexColor": false,
+                "lightVertexColorChannel": "rgb",
+                "depthTest": true,
+                "depthBias": 0,
+                "slopeDepthBias": 0,
+                "useFog": true,
+                "useSkybox": true,
+                "useTonemap": true,
+                "vertexColorGamma": false,
+                "anisotropy": 0,
+                "useGammaTonemap": true,
+                "shader": "blinn"
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324154368"
+        },
+        "324154369": {
+            "name": "NewChandigarh_Stadium_Blockout.glb",
+            "type": "container",
+            "file": {
+                "hash": "7f99e7e423a5179cbf3e076be9fdce40",
+                "size": 1331720,
+                "filename": "NewChandigarh_Stadium_Blockout.glb",
+                "url": "assets/Skybox/NewChandigarh_Stadium_Blockout.obj/NewChandigarh_Stadium_Blockout.glb"
+            },
+            "data": {},
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324154369"
+        },
+        "324154370": {
+            "name": "default",
+            "type": "render",
+            "file": null,
+            "data": {
+                "containerAsset": 324154369,
+                "renderIndex": 0
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324154370"
+        },
+        "324154371": {
+            "name": "NewChandigarh_Stadium_Blockout",
+            "type": "template",
+            "file": null,
+            "data": {
+                "entities": {
+                    "b3ee2e10-949c-47d8-a364-acd5435958ca": {
+                        "enabled": true,
+                        "template": null,
+                        "tags": [],
+                        "parent": null,
+                        "children": [
+                            "9fcc0814-38cf-4bf4-a6f2-4897ce0936c2"
+                        ],
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            0.01,
+                            0.01,
+                            0.01
+                        ],
+                        "template_id": null,
+                        "template_ent_ids": null,
+                        "components": {},
+                        "resource_id": "b3ee2e10-949c-47d8-a364-acd5435958ca",
+                        "name": "RootNode"
+                    },
+                    "9fcc0814-38cf-4bf4-a6f2-4897ce0936c2": {
+                        "enabled": true,
+                        "template": null,
+                        "tags": [],
+                        "parent": "b3ee2e10-949c-47d8-a364-acd5435958ca",
+                        "children": [
+                            "23bff239-9286-41b7-8631-83fbb693bedc"
+                        ],
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "template_id": null,
+                        "template_ent_ids": null,
+                        "components": {},
+                        "resource_id": "9fcc0814-38cf-4bf4-a6f2-4897ce0936c2",
+                        "name": "NewChandigarh_Stadium_Blockout_root"
+                    },
+                    "23bff239-9286-41b7-8631-83fbb693bedc": {
+                        "enabled": true,
+                        "template": null,
+                        "tags": [],
+                        "parent": "9fcc0814-38cf-4bf4-a6f2-4897ce0936c2",
+                        "children": [],
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "template_id": null,
+                        "template_ent_ids": null,
+                        "components": {
+                            "render": {
+                                "enabled": true,
+                                "type": "asset",
+                                "asset": 324154370,
+                                "materialAssets": [
+                                    324154368
+                                ],
+                                "layers": [
+                                    0
+                                ],
+                                "batchGroupId": null,
+                                "castShadows": true,
+                                "castShadowsLightmap": true,
+                                "receiveShadows": true,
+                                "lightmapped": false,
+                                "lightmapSizeMultiplier": 1,
+                                "isStatic": false,
+                                "rootBone": null,
+                                "aabbCenter": null,
+                                "aabbHalfExtents": null,
+                                "shadowCascadeMask": 255
+                            },
+                            "script": {
+                                "enabled": true,
+                                "order": [
+                                    "firstPersonMovement"
+                                ],
+                                "scripts": {
+                                    "firstPersonMovement": {
+                                        "enabled": true,
+                                        "attributes": {
+                                            "camera": null,
+                                            "moveSpeed": 7,
+                                            "lookSpeed": 0.25
+                                        }
+                                    }
+                                }
+                            },
+                            "camera": {
+                                "enabled": true,
+                                "clearColorBuffer": true,
+                                "clearColor": [
+                                    0.118,
+                                    0.118,
+                                    0.118,
+                                    1
+                                ],
+                                "clearDepthBuffer": true,
+                                "renderSceneDepthMap": false,
+                                "renderSceneColorMap": false,
+                                "projection": 1,
+                                "fov": 45,
+                                "frustumCulling": true,
+                                "orthoHeight": 4,
+                                "nearClip": 0.1,
+                                "farClip": 1000,
+                                "priority": 0,
+                                "rect": [
+                                    0,
+                                    0,
+                                    1,
+                                    1
+                                ],
+                                "offscreen": null,
+                                "layers": [
+                                    0,
+                                    1,
+                                    2,
+                                    3,
+                                    4
+                                ],
+                                "toneMapping": 0,
+                                "gammaCorrection": 1
+                            }
+                        },
+                        "resource_id": "23bff239-9286-41b7-8631-83fbb693bedc",
+                        "name": "player"
+                    }
+                }
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324154371"
+        },
+        "324260707": {
+            "name": "firstPersonMovement.js",
+            "type": "script",
+            "file": {
+                "filename": "firstPersonMovement.js",
+                "size": 2299,
+                "hash": "452a43f9577ba09e6cb956781213f9c7",
+                "url": "scripts/firstPersonMovement.js"
+            },
+            "data": {
+                "scripts": {
+                    "firstPersonMovement": {
+                        "attributesOrder": [
+                            "camera",
+                            "moveSpeed",
+                            "lookSpeed"
+                        ],
+                        "attributes": {
+                            "camera": {
+                                "type": "entity",
+                                "title": "Camera"
+                            },
+                            "moveSpeed": {
+                                "type": "number",
+                                "default": 7,
+                                "title": "Move Speed"
+                            },
+                            "lookSpeed": {
+                                "type": "number",
+                                "default": 0.25,
+                                "title": "Look Speed"
+                            }
+                        }
+                    }
+                },
+                "loading": false,
+                "loadingType": 0,
+                "order": null,
+                "lastParsedHash": null
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324260707"
+        },
+        "324312658": {
+            "name": "NewChandigarh_Stadium_Blockout.mtl",
+            "type": "binary",
+            "file": {
+                "filename": "NewChandigarh_Stadium_Blockout.mtl",
+                "size": 1399,
+                "hash": "7e2eaafecefdf95ad66b7f553e9d145b",
+                "url": "assets/NewChandigarh_Stadium_Blockout.mtl"
+            },
+            "data": null,
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324312658"
+        },
+        "324312661": {
+            "name": "defaultMat",
+            "type": "material",
+            "file": null,
+            "data": {
+                "blendType": 3,
+                "cull": 1,
+                "useLighting": true,
+                "twoSidedLighting": false,
+                "useMetalness": false,
+                "useMetalnessSpecularColor": false,
+                "depthWrite": true,
+                "glossInvert": false,
+                "clearCoatGlossInvert": false,
+                "sheenGlossInvert": false,
+                "useDynamicRefraction": false,
+                "useSheen": false,
+                "specularTint": false,
+                "useIridescence": false,
+                "diffuseVertexColor": false,
+                "diffuseVertexColorChannel": "rgb",
+                "emissiveVertexColor": false,
+                "emissiveVertexColorChannel": "rgb",
+                "specularVertexColor": false,
+                "specularVertexColorChannel": "rgb",
+                "metalness": 1,
+                "shininess": 39.2903,
+                "opacity": 1,
+                "bumpMapFactor": 1,
+                "reflectivity": 1,
+                "alphaTest": 0,
+                "clearCoat": 0,
+                "clearCoatGloss": 1,
+                "clearCoatBumpiness": 1,
+                "specularityFactor": 1,
+                "refractionIndex": 0.666667,
+                "refraction": 0,
+                "sheenGloss": 0,
+                "thickness": 0,
+                "attenuationDistance": 0,
+                "emissiveIntensity": 1,
+                "iridescence": 0,
+                "iridescenceRefractionIndex": 0.666667,
+                "iridescenceThicknessMin": 0,
+                "iridescenceThicknessMax": 0,
+                "ambientTint": true,
+                "diffuseTint": true,
+                "emissiveTint": true,
+                "metalnessTint": true,
+                "sheenTint": true,
+                "sheenGlossTint": true,
+                "ambient": [
+                    0.481157,
+                    0.481157,
+                    0.481157
+                ],
+                "diffuse": [
+                    0.903545,
+                    0.903545,
+                    0.903545
+                ],
+                "emissive": [
+                    0,
+                    0,
+                    0
+                ],
+                "specular": [
+                    0.481157,
+                    0.481157,
+                    0.481157
+                ],
+                "sheen": [
+                    1,
+                    1,
+                    1
+                ],
+                "attenuation": [
+                    1,
+                    1,
+                    1
+                ],
+                "aoMap": null,
+                "aoMapChannel": "r",
+                "aoMapUv": 0,
+                "aoMapTiling": [
+                    1,
+                    1
+                ],
+                "aoMapOffset": [
+                    0,
+                    0
+                ],
+                "aoMapRotation": 0,
+                "aoVertexColor": false,
+                "aoVertexColorChannel": "g",
+                "aoIntensity": 1,
+                "diffuseMap": null,
+                "diffuseMapChannel": "rgb",
+                "diffuseMapUv": 0,
+                "diffuseMapTiling": [
+                    1,
+                    1
+                ],
+                "diffuseMapOffset": [
+                    0,
+                    0
+                ],
+                "diffuseMapRotation": 0,
+                "specularMap": null,
+                "specularMapChannel": "rgb",
+                "specularMapUv": 0,
+                "specularMapTiling": [
+                    1,
+                    1
+                ],
+                "specularMapOffset": [
+                    0,
+                    0
+                ],
+                "specularMapRotation": 0,
+                "specularAntialias": true,
+                "occludeSpecular": 1,
+                "specularityFactorMap": null,
+                "specularityFactorMapChannel": "r",
+                "specularityFactorMapUv": 0,
+                "specularityFactorMapTiling": [
+                    1,
+                    1
+                ],
+                "specularityFactorMapOffset": [
+                    0,
+                    0
+                ],
+                "specularityFactorMapRotation": 0,
+                "specularityFactorTint": false,
+                "specularityFactorVertexColor": false,
+                "specularityFactorVertexColorChannel": "g",
+                "enableGGXSpecular": false,
+                "anisotropyMap": null,
+                "anisotropyMapUv": 0,
+                "anisotropyMapTiling": [
+                    1,
+                    1
+                ],
+                "anisotropyMapOffset": [
+                    0,
+                    0
+                ],
+                "anisotropyMapRotation": 0,
+                "anisotropyIntensity": 0,
+                "anisotropyRotation": 0,
+                "metalnessMap": null,
+                "metalnessMapChannel": "r",
+                "metalnessMapUv": 0,
+                "metalnessMapTiling": [
+                    1,
+                    1
+                ],
+                "metalnessMapOffset": [
+                    0,
+                    0
+                ],
+                "metalnessMapRotation": 0,
+                "metalnessVertexColor": false,
+                "metalnessVertexColorChannel": "g",
+                "conserveEnergy": true,
+                "glossMap": null,
+                "glossMapChannel": "r",
+                "glossMapUv": 0,
+                "glossMapTiling": [
+                    1,
+                    1
+                ],
+                "glossMapOffset": [
+                    0,
+                    0
+                ],
+                "glossMapRotation": 0,
+                "glossVertexColor": false,
+                "glossVertexColorChannel": "g",
+                "clearCoatMap": null,
+                "clearCoatMapChannel": "r",
+                "clearCoatMapUv": 0,
+                "clearCoatMapTiling": [
+                    1,
+                    1
+                ],
+                "clearCoatMapOffset": [
+                    0,
+                    0
+                ],
+                "clearCoatMapRotation": 0,
+                "clearCoatVertexColor": false,
+                "clearCoatVertexColorChannel": "r",
+                "clearCoatGlossMap": null,
+                "clearCoatGlossMapChannel": "r",
+                "clearCoatGlossMapUv": 0,
+                "clearCoatGlossMapTiling": [
+                    1,
+                    1
+                ],
+                "clearCoatGlossMapOffset": [
+                    0,
+                    0
+                ],
+                "clearCoatGlossMapRotation": 0,
+                "clearCoatGlossVertexColor": false,
+                "clearCoatGlossVertexColorChannel": "r",
+                "clearCoatNormalMap": null,
+                "clearCoatNormalMapUv": 0,
+                "clearCoatNormalMapTiling": [
+                    1,
+                    1
+                ],
+                "clearCoatNormalMapOffset": [
+                    0,
+                    0
+                ],
+                "clearCoatNormalMapRotation": 0,
+                "sheenMap": null,
+                "sheenMapChannel": "rgb",
+                "sheenMapUv": 0,
+                "sheenMapTiling": [
+                    1,
+                    1
+                ],
+                "sheenMapOffset": [
+                    0,
+                    0
+                ],
+                "sheenMapRotation": 0,
+                "sheenVertexColor": false,
+                "sheenVertexColorChannel": "rgb",
+                "sheenGlossMap": null,
+                "sheenGlossMapChannel": "r",
+                "sheenGlossMapUv": 0,
+                "sheenGlossMapTiling": [
+                    1,
+                    1
+                ],
+                "sheenGlossMapOffset": [
+                    0,
+                    0
+                ],
+                "sheenGlossMapRotation": 0,
+                "sheenGlossVertexColor": false,
+                "sheenGlossVertexColorChannel": "g",
+                "diffuseTransmission": 0,
+                "diffuseTransmissionMap": null,
+                "diffuseTransmissionMapChannel": "g",
+                "diffuseTransmissionMapUv": 0,
+                "diffuseTransmissionMapTiling": [
+                    1,
+                    1
+                ],
+                "diffuseTransmissionMapOffset": [
+                    0,
+                    0
+                ],
+                "diffuseTransmissionMapRotation": 0,
+                "diffuseTransmissionVertexColor": false,
+                "diffuseTransmissionVertexColorChannel": "g",
+                "diffuseTransmissionColor": [
+                    1,
+                    1,
+                    1
+                ],
+                "diffuseTransmissionColorMap": null,
+                "diffuseTransmissionColorMapChannel": "rgb",
+                "diffuseTransmissionColorMapUv": 0,
+                "diffuseTransmissionColorMapTiling": [
+                    1,
+                    1
+                ],
+                "diffuseTransmissionColorMapOffset": [
+                    0,
+                    0
+                ],
+                "diffuseTransmissionColorMapRotation": 0,
+                "diffuseTransmissionColorVertexColor": false,
+                "diffuseTransmissionColorVertexColorChannel": "rgb",
+                "emissiveMap": null,
+                "emissiveMapChannel": "rgb",
+                "emissiveMapUv": 0,
+                "emissiveMapTiling": [
+                    1,
+                    1
+                ],
+                "emissiveMapOffset": [
+                    0,
+                    0
+                ],
+                "emissiveMapRotation": 0,
+                "normalMap": null,
+                "normalMapUv": 0,
+                "normalMapTiling": [
+                    1,
+                    1
+                ],
+                "normalMapOffset": [
+                    0,
+                    0
+                ],
+                "normalMapRotation": 0,
+                "refractionMap": null,
+                "refractionMapChannel": "r",
+                "refractionMapUv": 0,
+                "refractionMapTiling": [
+                    1,
+                    1
+                ],
+                "refractionMapOffset": [
+                    0,
+                    0
+                ],
+                "refractionMapRotation": 0,
+                "refractionVertexColor": false,
+                "refractionVertexColorChannel": "r",
+                "dispersion": 0,
+                "thicknessMap": null,
+                "thicknessMapChannel": "r",
+                "thicknessMapUv": 0,
+                "thicknessMapTiling": [
+                    1,
+                    1
+                ],
+                "thicknessMapOffset": [
+                    0,
+                    0
+                ],
+                "thicknessMapRotation": 0,
+                "thicknessVertexColor": false,
+                "thicknessVertexColorChannel": "r",
+                "iridescenceMap": null,
+                "iridescenceMapChannel": "r",
+                "iridescenceMapUv": 0,
+                "iridescenceMapTiling": [
+                    1,
+                    1
+                ],
+                "iridescenceMapOffset": [
+                    0,
+                    0
+                ],
+                "iridescenceMapRotation": 0,
+                "iridescenceThicknessMap": null,
+                "iridescenceThicknessMapChannel": "r",
+                "iridescenceThicknessMapUv": 0,
+                "iridescenceThicknessMapTiling": [
+                    1,
+                    1
+                ],
+                "iridescenceThicknessMapOffset": [
+                    0,
+                    0
+                ],
+                "iridescenceThicknessMapRotation": 0,
+                "heightMap": null,
+                "heightMapChannel": "r",
+                "heightMapUv": 0,
+                "heightMapTiling": [
+                    1,
+                    1
+                ],
+                "heightMapOffset": [
+                    0,
+                    0
+                ],
+                "heightMapRotation": 0,
+                "heightMapFactor": 1,
+                "heightMapBase": 0.5,
+                "parallaxMode": "offset",
+                "parallaxSamples": 16,
+                "parallaxShadowSamples": 0,
+                "alphaToCoverage": false,
+                "alphaFade": 1,
+                "alphaDither": null,
+                "opacityMap": null,
+                "opacityMapChannel": "r",
+                "opacityMapUv": 0,
+                "opacityMapTiling": [
+                    1,
+                    1
+                ],
+                "opacityMapOffset": [
+                    0,
+                    0
+                ],
+                "opacityMapRotation": 0,
+                "opacityVertexColor": false,
+                "opacityVertexColorChannel": "a",
+                "opacityFadesSpecular": true,
+                "opacityDither": "none",
+                "opacityShadowDither": "none",
+                "sphereMap": null,
+                "cubeMap": null,
+                "cubeMapProjection": 0,
+                "cubeMapProjectionBox": {
+                    "center": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "halfExtents": [
+                        0.5,
+                        0.5,
+                        0.5
+                    ]
+                },
+                "lightMap": null,
+                "lightMapChannel": "rgb",
+                "lightMapUv": 0,
+                "lightMapTiling": [
+                    1,
+                    1
+                ],
+                "lightMapOffset": [
+                    0,
+                    0
+                ],
+                "lightMapRotation": 0,
+                "lightVertexColor": false,
+                "lightVertexColorChannel": "rgb",
+                "depthTest": true,
+                "depthBias": 0,
+                "slopeDepthBias": 0,
+                "useFog": true,
+                "useSkybox": true,
+                "useTonemap": true,
+                "vertexColorGamma": false,
+                "anisotropy": 0,
+                "useGammaTonemap": true,
+                "shader": "blinn"
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324312661"
+        },
+        "324312662": {
+            "name": "NewChandigarh_Stadium_Blockout.glb",
+            "type": "container",
+            "file": {
+                "hash": "7f99e7e423a5179cbf3e076be9fdce40",
+                "size": 1331720,
+                "filename": "NewChandigarh_Stadium_Blockout.glb",
+                "url": "assets/NewChandigarh_Stadium_Blockout.obj/NewChandigarh_Stadium_Blockout.glb"
+            },
+            "data": {},
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324312662"
+        },
+        "324312663": {
+            "name": "default",
+            "type": "render",
+            "file": null,
+            "data": {
+                "containerAsset": 324312662,
+                "renderIndex": 0
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324312663"
+        },
+        "324312664": {
+            "name": "NewChandigarh_Stadium_Blockout",
+            "type": "template",
+            "file": null,
+            "data": {
+                "entities": {
+                    "9c029ffd-9008-4e8a-9def-0e2d3c66e676": {
+                        "enabled": true,
+                        "template": null,
+                        "tags": [],
+                        "parent": null,
+                        "children": [
+                            "81d0f98c-945e-4cee-984c-7c59e355f5d4"
+                        ],
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            0.01,
+                            0.01,
+                            0.01
+                        ],
+                        "template_id": null,
+                        "template_ent_ids": null,
+                        "components": {},
+                        "resource_id": "9c029ffd-9008-4e8a-9def-0e2d3c66e676",
+                        "name": "RootNode"
+                    },
+                    "81d0f98c-945e-4cee-984c-7c59e355f5d4": {
+                        "enabled": true,
+                        "template": null,
+                        "tags": [],
+                        "parent": "9c029ffd-9008-4e8a-9def-0e2d3c66e676",
+                        "children": [
+                            "2bfdb980-257d-40b9-93bf-ace7b70610fb"
+                        ],
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "template_id": null,
+                        "template_ent_ids": null,
+                        "components": {},
+                        "resource_id": "81d0f98c-945e-4cee-984c-7c59e355f5d4",
+                        "name": "NewChandigarh_Stadium_Blockout_root"
+                    },
+                    "2bfdb980-257d-40b9-93bf-ace7b70610fb": {
+                        "enabled": true,
+                        "template": null,
+                        "tags": [],
+                        "parent": "81d0f98c-945e-4cee-984c-7c59e355f5d4",
+                        "children": [],
+                        "position": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "scale": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "template_id": null,
+                        "template_ent_ids": null,
+                        "components": {
+                            "render": {
+                                "enabled": true,
+                                "type": "asset",
+                                "asset": 324312663,
+                                "materialAssets": [
+                                    324312661
+                                ],
+                                "layers": [
+                                    0
+                                ],
+                                "batchGroupId": null,
+                                "castShadows": true,
+                                "castShadowsLightmap": true,
+                                "receiveShadows": true,
+                                "lightmapped": false,
+                                "lightmapSizeMultiplier": 1,
+                                "isStatic": false,
+                                "rootBone": null,
+                                "aabbCenter": null,
+                                "aabbHalfExtents": null,
+                                "shadowCascadeMask": 255
+                            }
+                        },
+                        "resource_id": "2bfdb980-257d-40b9-93bf-ace7b70610fb",
+                        "name": "default"
+                    }
+                }
+            },
+            "preload": true,
+            "tags": [],
+            "i18n": {},
+            "id": "324312664"
+        }
+    }
+}

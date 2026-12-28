@@ -1,0 +1,48 @@
+export class FieldingAI {
+    constructor(fielders) {
+        this.fielders = fielders;
+        this.chaser = null;
+        this.active = false;
+    }
+
+    reset() {
+        this.chaser = null;
+        this.active = false;
+    }
+
+    start(ball) {
+        this.active = true;
+        let nearest = null;
+        let nearestDistance = Infinity;
+        for (const fielder of this.fielders) {
+            const p = fielder.entity.getPosition();
+            const distance = Math.hypot(p.x - ball.position[0], p.z - ball.position[2]);
+            if (distance < nearestDistance) {
+                nearest = fielder;
+                nearestDistance = distance;
+            }
+        }
+        this.chaser = nearest;
+    }
+
+    update(dt, ball) {
+        if (!this.active || !this.chaser || ball.state !== 'struck') return null;
+        const entity = this.chaser.entity;
+        const pos = entity.getPosition();
+        const dx = ball.position[0] - pos.x;
+        const dz = ball.position[2] - pos.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance > 0.01) {
+            const step = Math.min(distance, this.chaser.runSpeed * Math.min(dt, 0.05));
+            entity.setPosition(pos.x + dx / distance * step, 0, pos.z + dz / distance * step);
+            entity.setEulerAngles(0, Math.atan2(dx, dz) * 180 / Math.PI, 0);
+        }
+        if (distance < 1.35 && ball.position[1] < 2.3) {
+            const caught = !ball.hasBounced && ball.position[1] > 1.0;
+            ball.stop();
+            this.active = false;
+            return { type: caught ? 'caught' : 'pickup', fielder: this.chaser.name };
+        }
+        return null;
+    }
+}

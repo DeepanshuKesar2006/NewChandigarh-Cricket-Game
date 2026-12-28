@@ -1,0 +1,21 @@
+{
+    "name": "new-chandigarh-cricket-game",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=18"
+    },
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "test": "node --test"
+    },
+    "dependencies": {
+        "playcanvas": "2.24.4"
+    },
+    "devDependencies": {
+        "vite": "^6.4.0"
+    }
+}
