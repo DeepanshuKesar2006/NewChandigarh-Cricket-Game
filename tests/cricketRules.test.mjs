@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInnings, recordDelivery, oversText, createMatch, recordMatchDelivery, startSecondInnings } from '../src/game/CricketRules.js';
+import { deliveryPath } from '../src/game/BallSimulation.js';
+import { GAME_TEAMS } from '../src/game/teams.js';
 
 test('dot ball advances legal balls without changing score', () => {
     const result = recordDelivery(createInnings(), { deliveryId: 'd1', runs: 0 });
@@ -85,4 +87,36 @@ test('second innings target and match result work', () => {
     match = recordMatchDelivery(match, { deliveryId: 'second-2', runs: 1 }).match;
     assert.equal(match.complete, true);
     assert.match(match.result, /South XI won/);
+});
+
+test('selected opening players and bowler carry into their team innings', () => {
+    const lineups = {
+        India: { openers: ['Rohit Sharma', 'Virat Kohli'], bowler: 'Jasprit Bumrah' },
+        Australia: { openers: ['Travis Head', 'Steve Smith'], bowler: 'Pat Cummins' }
+    };
+    let match = createMatch({ teamA: 'India', teamB: 'Australia', lineups, overs: 1, maxWickets: 2 });
+    assert.equal(match.innings.striker.name, 'Rohit Sharma');
+    assert.equal(match.innings.nonStriker.name, 'Virat Kohli');
+    assert.equal(match.innings.bowler.name, 'Pat Cummins');
+    for (let i = 0; i < 6; i++) match = recordMatchDelivery(match, { deliveryId: `lineup-${i}`, runs: 0 }).match;
+    match = startSecondInnings(match);
+    assert.equal(match.battingTeam, 'Australia');
+    assert.equal(match.innings.striker.name, 'Travis Head');
+    assert.equal(match.innings.nonStriker.name, 'Steve Smith');
+    assert.equal(match.innings.bowler.name, 'Jasprit Bumrah');
+});
+
+test('delivery direction targets the striker wicket from the opposite end', () => {
+    assert.deepEqual(deliveryPath(-1, 29), { strikerEnd: -1, startZ: 42, velocityZ: -29, wicketZ: -10, missZ: -16 });
+    assert.deepEqual(deliveryPath(1, 29), { strikerEnd: 1, startZ: -42, velocityZ: 29, wicketZ: 10, missZ: 16 });
+});
+
+test('team picker includes international teams and ten unique IPL franchises', () => {
+    const names = GAME_TEAMS.map((team) => team.name);
+    const iplNames = ['Chennai Super Kings', 'Mumbai Indians', 'Royal Challengers Bengaluru', 'Kolkata Knight Riders', 'Rajasthan Royals', 'Sunrisers Hyderabad', 'Delhi Capitals', 'Punjab Kings', 'Gujarat Titans', 'Lucknow Super Giants'];
+    assert.ok(names.includes('India'));
+    assert.ok(names.includes('Australia'));
+    assert.equal(new Set(names).size, names.length);
+    assert.ok(iplNames.every((name) => names.includes(name)));
+    assert.equal(iplNames.length, 10);
 });

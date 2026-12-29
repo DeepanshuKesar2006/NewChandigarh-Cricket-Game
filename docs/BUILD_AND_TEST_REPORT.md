@@ -1,6 +1,6 @@
 # Build and Test Report
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 ## Environment
 
@@ -44,3 +44,28 @@ Open the local URL in a browser with WebGL/WebGPU support, check the console, ve
 - Final `npm run build` — passed; Vite emitted a standalone `GameRuntime` chunk, stadium builder chunk, scene and engine bundle.
 - Vite HTTP checks — `/`, `/src/main.mjs`, `/src/game/GameRuntime.js`, `/src/game/gameConfig.js` and the original GLB all returned HTTP 200.
 - Browser render and console — not inspected. The browser access host remains unavailable, so all game controls and visual acceptance still require manual browser verification.
+
+## Crowd and publishing update (2026-12-29)
+
+- Backed up the edited stadium builder and docs under `backups/2026-12-29/` before changes.
+- `npm test` — passed; all 9 existing scoring tests passed.
+- `node --check src/scripts/stadiumBuilder.js` — passed after adding batched crowd meshes.
+- `node --input-type=module -e "await import('./src/game/GameRuntime.js')"` — passed.
+- `npm run build` — passed; 1,407 modules transformed. Vite still reports the existing 3.03 MB minified engine chunk advisory.
+- `npm run preview -- --host 127.0.0.1` — sandbox launch was blocked by `listen EPERM`; an approved elevated preview server started at `http://127.0.0.1:4173/`.
+- Elevated HTTP checks — preview page, emitted scene JSON and stadium builder JavaScript each returned HTTP 200.
+- Browser rendering and console — not visually inspected; browser access remains unavailable. HTTP 200 confirms serving only and does not verify that the stadium/crowd render correctly or that game controls work.
+
+## Bowling direction, running and team selection (2026-12-29)
+
+- Backed up the existing cricket runtime, rules, HUD, actor factory, config and tests in `backups/2026-12-29/` before the gameplay changes.
+- Fixed deliveries to begin from the opposite end, travel toward the current striker, and test only that striker's wicket. End-of-over changes reverse delivery direction.
+- Added automatic procedural between-wicket running. Two batter actors move between the wickets with arm/leg swing; completed crossings are scored and rotate the striker.
+- Added a team/player picker for India, Australia, seven other international teams and all ten IPL franchises. Users choose two opening batters and an opening bowler for each side. Roster names are featured arcade pools, not claims about current squads.
+- `npm test` — passed, 12 tests including both bowling directions, team list and two-innings player lineups.
+- `node --input-type=module -e "await import('./src/game/GameRuntime.js')"` and syntax checks for changed game modules — passed.
+- `npm run build` — passed; 1,408 modules transformed. Existing ~3.03 MB minified engine bundle warning remains.
+- `npm run dev -- --host 127.0.0.1` — sandbox blocked listener with `EPERM`; elevated Vite started at `http://127.0.0.1:5175/`. Dev page, runtime module and roster module returned HTTP 200.
+- Browser screenshot/console — unavailable; Chrome computer-use permission was not granted. Visual movement, camera framing and in-browser behavior remain unverified.
+- Created `NewChandigarh_Cricket_Vite_Source.zip` with the source, assets, tests and docs, excluding generated dependencies/build/backups. `unzip -t` reported no errors. This is a Vite source archive, not a cloud Editor export archive.
+- Prepared a manual Editor port kit, passed `node --check` on its `.mjs` assets, and imported its bootstrap in Node. Both the full source archive and `NewChandigarh_PlayCanvas_Editor_Script_Port.zip` passed `unzip -t`; neither was imported into a cloud project.

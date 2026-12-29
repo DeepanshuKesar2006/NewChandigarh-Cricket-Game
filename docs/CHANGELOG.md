@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-29
+
+- Backed up the stadium builder, README and project status/publishing documents in `backups/2026-12-29/`.
+- Added three batched low-poly crowd color groups across the seating tiers to make the stadium feel active while keeping the crowd static and low-cost.
+- Rewrote the publishing guide with the PlayCanvas Free plan, Editor import/publish steps, and the distinction between this Vite app and a PlayCanvas Editor archive. No cloud project or build was published.
+- Fixed delivery direction so a ball from the far end checks only the striker's wicket; delivery direction now reverses when an over ends.
+- Added two opening batter actors with simple run-cycle limb motion. Runners cross between wickets during a struck ball; completed runs update scoring and strike.
+- Added international and all ten IPL team choices with selectable openers and opening bowler for each team. These are featured arcade name pools, not current official squad claims.
+- Added tests for both bowling ends, team pool availability, and lineups carrying over to innings two.
+- Added aimed spot lights to the four floodlight towers and refreshed `NewChandigarh_Cricket_Vite_Source.zip`; the ZIP integrity check passed.
+- Prepared `playcanvas-editor-port/` with `.mjs` versions of the game modules, an Editor script wrapper, the existing Classic scripts, original GLB, and manual scene setup notes.
+- Packaged the manual Editor script port separately as `NewChandigarh_PlayCanvas_Editor_Script_Port.zip` and checked both generated ZIPs for archive errors.
+
 ## 2026-12-27
 
 - Backed up the scene JSON, app config, movement script and README in `backups/2026-12-27/` before edits. No Git repository was present.

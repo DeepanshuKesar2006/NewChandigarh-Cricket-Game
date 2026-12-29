@@ -1,28 +1,27 @@
 # Next Steps
 
-## Verify the playable game in Chrome
+## Browser gameplay verification
 
-The browser bridge was unavailable during this work, so the runtime still needs a real browser test. Open `http://127.0.0.1:5173/`, reload, and:
+The development server is available at `http://127.0.0.1:5175/` in the current session. The computer-use browser bridge does not have permission to inspect Chrome, so visual layout, console output, camera motion and the visible run animation are not claimed as browser-tested.
 
-1. Start a one-over match.
-2. Choose a delivery line, length and pace; press Space or Bowl.
-3. Try J/K swings at the actual ball timing, use A/D for shot side, and verify fielders respond.
-4. Test wide-off, wide-leg and the no-ball checkbox. Check runs, extras, over history, wicket, innings break and match result.
-5. Check V camera switching, Shift run, Escape pause/resume, volume/mute, plus browser console and Network errors.
+1. Open the URL above in Chrome and reload.
+2. On the start screen, choose India and Australia (or an IPL side), then select both teams' two openers and opening bowler.
+3. Start a one-over match. Confirm that the ball leaves the bowler's end and targets the striker's wicket. A miss can bowl only the striker's wicket; the first/other wicket must not cause a wicket event.
+4. Bowl and time a J or K shot. In overview (V), verify that both batters sprint between the wickets. Let a fielder collect the ball and check the completed run count and striker names. A settled ball should allow its target run count to finish.
+5. Complete six legal balls and verify the striker ends and delivery direction switch for the next over.
+6. Test a wide, no-ball, boundary, wicket, innings break, target and result. Inspect DevTools Console and Network for errors.
+7. If anything fails, copy the first console error and steps to reproduce into this file, then fix and retest.
 
-Record any first red console error in `docs/TEST_REPORT.md` before fixing it. Save visual captures in `docs/screenshots/` once browser access is available.
+## PlayCanvas online project/archive
 
-## Remaining game work
+The local app is an Engine + Vite source project. A zip made from this folder is useful as a source backup, but it is not the Editor export archive accepted by the Dashboard's **Import project** flow. See `docs/PUBLISHING.md` for the exact archive distinction and step-by-step import/publish instructions.
 
-- Add manual batter running and run-out/stumping decisions.
-- Add hit-wicket, bye/leg-bye collision outcomes, bowler rotation and fuller scorecard history.
-- Add team selection/toss and a second batter model.
-- Improve placeholder player silhouettes and add low-cost procedural run-up, swing, catch and throw animation.
-- Let fielders throw to the keeper/stumps and return to positions.
-- Add a quality selector, measure frame rate/draw calls/load time on target hardware, and optimize based on measurements.
-- Verify sound playback in the browser; consider a crowd ambience layer.
-- Test `npm run preview` production output and verify static deployment paths before publishing.
+To make a compatible Editor archive, open the cloud Editor project in the Dashboard, use its project menu **Export**, and then import that downloaded archive with **Import project**. To carry this Vite build into PlayCanvas Hosting, first port its scene, ESM game runtime, stadium builder and assets into a cloud Editor project; no cloud Editor session is connected here.
 
-## Cloud Editor
+## Remaining gameplay and release work
 
-Local files only have been changed. To synchronize them to a PlayCanvas cloud Editor project, import or sync the local scene/config/scripts there yourself. No cloud Editor or hosting account was accessed.
+- Add run-out/stumping decisions and fielder throws to the wicketkeeper.
+- Improve rigged player models, bowling run-up, swing, catches and crowd animations.
+- Add a toss, fuller XI selection and current squad data only after the roster source/date is defined.
+- Add a quality selector and measure frame rate, draw calls and load time on target devices.
+- Verify production preview and browser controls, then publish from the Editor Builds panel.

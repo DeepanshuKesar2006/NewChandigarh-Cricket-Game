@@ -2,6 +2,11 @@ import * as pc from 'playcanvas';
 import { addPrimitive, createMaterial } from './ActorFactory.js';
 import { BALL_PHYSICS } from './gameConfig.js';
 
+export function deliveryPath(strikerEnd, speed) {
+    const end = strikerEnd < 0 ? -1 : 1;
+    return { strikerEnd: end, startZ: -end * 42, velocityZ: end * speed, wicketZ: end * 10, missZ: end * 16 };
+}
+
 export class BallSimulation {
     constructor(app, parent, physics = BALL_PHYSICS) {
         this.app = app;
@@ -35,11 +40,14 @@ export class BallSimulation {
         this.entity.enabled = false;
     }
 
-    deliver({ line = 'center', length = 'good', speed = 28 } = {}) {
+    deliver({ line = 'center', length = 'good', speed = 28, strikerEnd = -1 } = {}) {
         const lineOffset = line === 'left' ? -0.9 : line === 'right' ? 0.9 : line === 'wide-off' ? -4.3 : line === 'wide-leg' ? 4.3 : 0;
         const vertical = length === 'short' ? 0.6 : length === 'full' ? 5.9 : 3.7;
-        this.position = [0, 2.2, 42];
-        this.velocity = [lineOffset * 0.58, vertical, -speed];
+        const path = deliveryPath(strikerEnd, speed);
+        this.strikerEnd = path.strikerEnd;
+        this.missZ = path.missZ;
+        this.position = [0, 2.2, path.startZ];
+        this.velocity = [lineOffset * 0.58, vertical, path.velocityZ];
         this.deliveryLine = line;
         this.state = 'delivered';
         this.hasBounced = false;
@@ -53,7 +61,7 @@ export class BallSimulation {
         if (this.state !== 'delivered') return false;
         this.state = 'struck';
         this.lastHitPosition = [this.position[0], this.position[1], this.position[2]];
-        this.velocity = [direction * (power ? 9 : 5), power ? 10.0 : 5.2, power ? 22 : 17];
+        this.velocity = [direction * (power ? 9 : 5), power ? 10.0 : 5.2, -this.strikerEnd * (power ? 22 : 17)];
         this.hasBounced = false;
         return true;
     }
@@ -86,18 +94,19 @@ export class BallSimulation {
         this.entity.setPosition(this.position[0], this.position[1], this.position[2]);
 
         if (this.state === 'delivered') {
-            for (const z of [-10, 10]) {
-                const dz = this.position[2] - old[2];
-                const crossing = Math.abs(dz) > 0.0001 ? (z - old[2]) / dz : -1;
-                const crossedPlane = crossing >= 0 && crossing <= 1;
-                const xAtWicket = crossedPlane ? old[0] + (this.position[0] - old[0]) * crossing : this.position[0];
-                const yAtWicket = crossedPlane ? old[1] + (this.position[1] - old[1]) * crossing : this.position[1];
-                if ((crossedPlane || Math.abs(this.position[2] - z) < 0.42) && Math.abs(xAtWicket) < 0.5 && yAtWicket < 1.55) {
-                    this.state = 'dead';
-                    return { type: 'bowled' };
-                }
+            // Only the striker's wicket can be bowled. The ball starts at the
+            // opposite end, so checking both wicket planes caused false bowled calls.
+            const z = this.strikerEnd * 10;
+            const dz = this.position[2] - old[2];
+            const crossing = Math.abs(dz) > 0.0001 ? (z - old[2]) / dz : -1;
+            const crossedPlane = crossing >= 0 && crossing <= 1;
+            const xAtWicket = crossedPlane ? old[0] + (this.position[0] - old[0]) * crossing : this.position[0];
+            const yAtWicket = crossedPlane ? old[1] + (this.position[1] - old[1]) * crossing : this.position[1];
+            if ((crossedPlane || Math.abs(this.position[2] - z) < 0.42) && Math.abs(xAtWicket) < 0.5 && yAtWicket < 1.55) {
+                this.state = 'dead';
+                return { type: 'bowled' };
             }
-            if (this.position[2] < -16) return { type: this.deliveryLine.startsWith('wide-') ? 'wide' : 'missed' };
+            if (this.position[2] * this.strikerEnd > Math.abs(this.missZ)) return { type: this.deliveryLine.startsWith('wide-') ? 'wide' : 'missed' };
         }
         if (this.state === 'struck') {
             const boundary = (this.position[0] / this.physics.fieldBoundaryX) ** 2 + (this.position[2] / this.physics.fieldBoundaryZ) ** 2 >= 1;

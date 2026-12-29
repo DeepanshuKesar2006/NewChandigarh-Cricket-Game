@@ -11,6 +11,7 @@ StadiumBuilder.prototype.initialize = function () {
         this.buildPitch();
         this.buildBoundary();
         this.buildBowl();
+        this.buildCrowd();
         this.buildPavilion();
         this.buildFloodlights();
         this.buildTeamAreas();
@@ -56,6 +57,9 @@ StadiumBuilder.prototype.buildMaterials = function () {
         metal: make('Floodlight steel', [0.12, 0.14, 0.15], 0.3, 22),
         lamp: make('Floodlight panels', [0.92, 0.88, 0.68], 0, 18, [0.18, 0.16, 0.10])
     };
+    this.materials.crowdBlue = make('Crowd shirts - blue', [0.06, 0.28, 0.72]);
+    this.materials.crowdGold = make('Crowd shirts - gold', [0.92, 0.53, 0.12]);
+    this.materials.crowdLight = make('Crowd shirts - light', [0.78, 0.85, 0.81]);
 };
 
 StadiumBuilder.prototype.group = function (key) {
@@ -191,6 +195,31 @@ StadiumBuilder.prototype.buildBowl = function () {
     }
 };
 
+StadiumBuilder.prototype.buildCrowd = function () {
+    // Batched static silhouettes keep the seating lively without hundreds of scene entities.
+    var tiers = 7;
+    var segments = 128;
+    for (var tier = 0; tier < tiers; tier++) {
+        var innerX = 132 + tier * 6.3;
+        var innerZ = 112 + tier * 6.3;
+        var seatY = 2.6 + tier * 3.05;
+        for (var seg = 0; seg < segments; seg += 4) {
+            var angle = (seg + 1.6) / segments * Math.PI * 2;
+            if ((angle > 4.25 && angle < 5.17) || (angle > 1.11 && angle < 1.72)) continue;
+            if (Math.abs(Math.sin(angle * 8)) < 0.11) continue; // keep the concrete aisle gaps clear
+            var radiusX = innerX + 2.7;
+            var radiusZ = innerZ + 2.7;
+            var x = Math.cos(angle) * radiusX;
+            var z = Math.sin(angle) * radiusZ;
+            var y = seatY + 0.38;
+            var palette = Math.abs(Math.floor(angle * 37 + tier * 13)) % 3;
+            var key = palette === 0 ? 'crowdBlue' : palette === 1 ? 'crowdGold' : 'crowdLight';
+            this.box(key, x, y, z, 0.76, 0.82, 0.38);
+            this.box(key, x, y + 0.57, z, 0.42, 0.42, 0.42);
+        }
+    }
+};
+
 StadiumBuilder.prototype.buildPavilion = function () {
     // Main stand, facade, entrance portal and repeated glazing divisions.
     this.box('facade', 0, 15, -158, 92, 27, 15);
@@ -220,6 +249,19 @@ StadiumBuilder.prototype.buildFloodlights = function () {
         this.box('metal', x, 60, z, 16, 2.5, 5.5);
         for (var lamp = -2; lamp <= 2; lamp++) this.box('lamp', x + lamp * 2.5, 61.5, z, 1.8, 1.2, 0.35);
         this.box('metal', x, 4, z, 6.5, 1.0, 6.5);
+        var flood = new pc.Entity('Floodlight spot ' + (i + 1));
+        flood.setPosition(x, 60.5, z);
+        flood.lookAt(0, 0, 0);
+        flood.addComponent('light', {
+            type: 'spot',
+            color: new pc.Color(0.78, 0.86, 1.0),
+            intensity: 2.2,
+            range: 210,
+            innerConeAngle: 26,
+            outerConeAngle: 52,
+            castShadows: false
+        });
+        this.app.root.addChild(flood);
     }
 };
 
@@ -236,7 +278,8 @@ StadiumBuilder.prototype.commitMeshes = function () {
     var names = {
         grass:'Outfield', grassAlt:'MownBands', pitch:'Pitch', line:'PitchMarkings', boundary:'BoundaryRope', wicket:'Wickets',
         seatBlue:'BlueSeatingBowl', seatRed:'RedSeatingBowl', concrete:'AislesAndConcourse',
-        facade:'Pavilion', glass:'PavilionGlazing', roof:'RoofCanopy', metal:'Floodlights', lamp:'FloodlightPanels'
+        facade:'Pavilion', glass:'PavilionGlazing', roof:'RoofCanopy', metal:'Floodlights', lamp:'FloodlightPanels',
+        crowdBlue:'CrowdBlueShirts', crowdGold:'CrowdGoldShirts', crowdLight:'CrowdLightShirts'
     };
     Object.keys(this.groups).forEach(function (key) {
         var data = this.groups[key];

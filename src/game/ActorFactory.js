@@ -34,14 +34,15 @@ export function createCricketActor(parent, name, position, uniform, pants = [0.8
     const helmet = createMaterial(`${name} helmet`, uniform, 0.05, 20);
     addPrimitive(root, 'Torso', 'capsule', [0, 1.1, 0], [0.72, 0.95, 0.40], shirt);
     addPrimitive(root, 'Head', 'sphere', [0, 1.92, 0], [0.46, 0.48, 0.46], role === 'batter' ? helmet : skin);
-    addPrimitive(root, 'Left leg', 'capsule', [-0.19, 0.42, 0], [0.22, 0.76, 0.25], trousers);
-    addPrimitive(root, 'Right leg', 'capsule', [0.19, 0.42, 0], [0.22, 0.76, 0.25], trousers);
+    const leftLeg = addPrimitive(root, 'Left leg', 'capsule', [-0.19, 0.42, 0], [0.22, 0.76, 0.25], trousers);
+    const rightLeg = addPrimitive(root, 'Right leg', 'capsule', [0.19, 0.42, 0], [0.22, 0.76, 0.25], trousers);
     addPrimitive(root, 'Left shoe', 'box', [-0.2, 0.09, 0.08], [0.32, 0.16, 0.48], shoe);
     addPrimitive(root, 'Right shoe', 'box', [0.2, 0.09, 0.08], [0.32, 0.16, 0.48], shoe);
     const leftArm = addPrimitive(root, 'Left arm', 'capsule', [-0.48, 1.12, 0], [0.20, 0.72, 0.22], shirt);
     const rightArm = addPrimitive(root, 'Right arm', 'capsule', [0.48, 1.12, 0], [0.20, 0.72, 0.22], shirt);
     leftArm.setLocalEulerAngles(0, 0, -18);
     rightArm.setLocalEulerAngles(0, 0, 18);
+    root.runParts = { leftArm, rightArm, leftLeg, rightLeg };
 
     if (role === 'batter') {
         const batMaterial = createMaterial('Cricket bat willow', [0.70, 0.53, 0.28]);

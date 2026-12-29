@@ -56,10 +56,16 @@ The stadium source GLB is kept unchanged. The local scene now uses its internal 
 
 ## Stadium environment
 
-The scene includes an original New Chandigarh-inspired procedural stadium environment: a curved tier bowl with aisles and color blocks, oval outfield, cricket pitch and wickets, boundary, pavilion, sightscreens, team areas and four floodlights. The supplied GLB is preserved as a separate optional blockout. Asset source and verification limits are documented in `docs/ASSET_REPORT.md`, `docs/ASSET_CREDITS.md` and `docs/TEST_REPORT.md`.
+The scene includes an original New Chandigarh-inspired procedural stadium environment: a curved tier bowl with aisles and color blocks, low-poly crowd silhouettes, oval outfield, cricket pitch and wickets, boundary, pavilion, sightscreens, team areas and four floodlights. The supplied GLB is preserved as a separate optional blockout. Asset source and verification limits are documented in `docs/ASSET_REPORT.md`, `docs/ASSET_CREDITS.md` and `docs/TEST_REPORT.md`.
 
 ## Cricket match prototype
 
-Start Match for a short two-innings match, or Practice for a long batting session. Choose bowling line, length and pace, then press **Space** or click **Bowl**. Press **J** for a drive or **K** for a power shot as the ball reaches the batter; hold **A** or **D** while swinging to aim across the field. The nearest fielder chases hit balls. The scoreboard tracks runs, wickets, overs, batter/bowler figures and the innings target. **V** switches to the overview, **Shift** runs, and **Escape** opens pause. Sound effects are synthesized locally; use the volume slider or Mute checkbox.
+Start Match for a short two-innings match, or Practice for a long batting session. Before starting, choose two teams and each side's two openers and opening bowler. The picker includes international teams such as India and Australia and all ten IPL franchises; these are featured arcade name pools, not official current squads. Choose bowling line, length and pace, then press **Space** or click **Bowl**. Press **J** for a drive or **K** for a power shot as the ball reaches the striker; hold **A** or **D** while swinging to aim across the field. Hit balls start a visible between-wicket run animation; completed runs change the striker and scoreboard. A ball can only bowl the striker's wicket, and the bowling direction changes at the end of each over. **V** switches between the batsman's camera and the stadium overview. **Escape** opens pause. Sound effects are synthesized locally; use the volume slider or Mute checkbox.
 
-The current rules and limits are in [docs/CRICKET_RULES.md](docs/CRICKET_RULES.md). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) and [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for implementation and verification status. This is an arcade prototype; it does not yet simulate batter runs, run-outs, hit-wicket, bowling changes, or animated player rigs.
+The current rules and limits are in [docs/CRICKET_RULES.md](docs/CRICKET_RULES.md). See [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) and [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for implementation and verification status. This is an arcade prototype with simple between-wicket running; it does not yet simulate run-outs, hit-wicket, fielder throws, or fully rigged player animation.
+
+## PlayCanvas online publishing
+
+This is a Vite export, so local source edits do not automatically appear in a PlayCanvas cloud project. Follow [docs/PUBLISHING.md](docs/PUBLISHING.md) for the Editor import and free hosting steps, plus the distinction between an Editor project archive and the Vite project ZIP.
+
+For a manual Editor port, [`playcanvas-editor-port/README.md`](playcanvas-editor-port/README.md) describes the prepared ESM script assets and exact scene hierarchy to create. It still needs an Editor project and cloud launch test.

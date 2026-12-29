@@ -1,6 +1,7 @@
 const LEGAL_BALLS_PER_OVER = 6;
 
-export function createInnings({ overs = 2, maxWickets = 10, target = null } = {}) {
+export function createInnings({ overs = 2, maxWickets = 10, target = null, batterNames = [], bowlerName = 'R. Bowler' } = {}) {
+    const names = [...batterNames];
     return {
         runs: 0,
         wickets: 0,
@@ -10,11 +11,12 @@ export function createInnings({ overs = 2, maxWickets = 10, target = null } = {}
         maxWickets,
         target,
         completed: false,
-        striker: { name: 'A. Batter', runs: 0, balls: 0, fours: 0, sixes: 0 },
-        nonStriker: { name: 'B. Batter', runs: 0, balls: 0, fours: 0, sixes: 0 },
+        striker: { name: names[0] || 'A. Batter', runs: 0, balls: 0, fours: 0, sixes: 0 },
+        nonStriker: { name: names[1] || 'B. Batter', runs: 0, balls: 0, fours: 0, sixes: 0 },
+        batterNames: names,
         dismissed: [],
         nextBatterNumber: 2,
-        bowler: { name: 'R. Bowler', runs: 0, wickets: 0, legalBalls: 0 },
+        bowler: { name: bowlerName, runs: 0, wickets: 0, legalBalls: 0 },
         history: [],
         deliveryIds: []
     };
@@ -30,6 +32,7 @@ function copyInnings(source) {
         striker: { ...source.striker },
         nonStriker: { ...source.nonStriker },
         bowler: { ...source.bowler },
+        batterNames: source.batterNames.slice(),
         dismissed: source.dismissed.slice(),
         history: source.history.slice(),
         deliveryIds: source.deliveryIds.slice()
@@ -76,7 +79,7 @@ export function recordDelivery(current, outcome) {
         innings.dismissed.push({ ...innings.striker });
         if (innings.wickets < innings.maxWickets) {
             const batterIndex = innings.nextBatterNumber;
-            innings.striker = { name: `${String.fromCharCode(65 + batterIndex)}. Batter`, runs: 0, balls: 0, fours: 0, sixes: 0 };
+            innings.striker = { name: innings.batterNames[batterIndex] || `${String.fromCharCode(65 + batterIndex)}. Batter`, runs: 0, balls: 0, fours: 0, sixes: 0 };
             innings.nextBatterNumber += 1;
         }
     }
@@ -92,15 +95,17 @@ export function recordDelivery(current, outcome) {
     return { accepted: true, innings, overCompleted, total, wicket };
 }
 
-export function createMatch({ teamA = 'North XI', teamB = 'South XI', overs = 2, maxWickets = 10 } = {}) {
+export function createMatch({ teamA = 'North XI', teamB = 'South XI', overs = 2, maxWickets = 10, lineups = {} } = {}) {
+    const firstLineup = lineups[teamA] || {};
     return {
         teams: [teamA, teamB],
         battingTeam: teamA,
         bowlingTeam: teamB,
         oversLimit: overs,
         maxWickets,
+        lineups,
         inningsNumber: 1,
-        innings: createInnings({ overs, maxWickets }),
+        innings: createInnings({ overs, maxWickets, batterNames: firstLineup.openers || [], bowlerName: (lineups[teamB] || {}).bowler || 'R. Bowler' }),
         firstInnings: null,
         complete: false,
         result: null
@@ -125,12 +130,16 @@ export function startSecondInnings(match) {
     if (match.inningsNumber !== 1 || !match.innings.completed) return match;
     const firstInnings = match.innings;
     const target = firstInnings.runs + 1;
+    const battingTeam = match.bowlingTeam;
+    const bowlingTeam = match.battingTeam;
+    const battingLineup = match.lineups[battingTeam] || {};
+    const bowlingLineup = match.lineups[bowlingTeam] || {};
     return {
         ...match,
         inningsNumber: 2,
-        battingTeam: match.bowlingTeam,
-        bowlingTeam: match.battingTeam,
+        battingTeam,
+        bowlingTeam,
         firstInnings,
-        innings: createInnings({ overs: match.oversLimit, maxWickets: match.maxWickets, target })
+        innings: createInnings({ overs: match.oversLimit, maxWickets: match.maxWickets, target, batterNames: battingLineup.openers || [], bowlerName: bowlingLineup.bowler || 'R. Bowler' })
     };
 }
