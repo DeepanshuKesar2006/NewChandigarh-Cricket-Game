@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-30
+
+- Expanded the stadium with generated daytime sky, soft clouds, brighter pitch and ambient fill, separate seat treads and backs, broad concrete stairs, pavilion name sign, landscaped access loop, parking, trees, low-rise buildings and distant ridges.
+- Brightened actor material ambient response to make the batsman view easier to read.
+- Added a visible 2–16 m pitch marker, delivery targeting at the chosen spot and bowling pace selections up to 162 km/h.
+- Changed the innings break to start the second innings automatically after four seconds, with a Bowl now button and Space shortcut.
+- Added pitch-target trajectory tests for both ends and multiple speeds. All 16 Node tests and the Vite build passed.
+- Replaced automatic run selection with a per-crossing Call run control and fixed striker rotation to follow completed crossings.
+- Added throw-to-wicket/run-out resolution, a sideline ball-follow view, an umpire camera, and an approximate direction tracker.
+- Ran all 15 Node tests and the production build; both passed. Refreshed the Vite source and Editor script-port ZIPs and checked their compressed data.
+- Restarted Vite on port 5177; the page and runtime module returned HTTP 200. Browser rendering remains unverified.
+
 ## 2026-12-29
 
 - Backed up the stadium builder, README and project status/publishing documents in `backups/2026-12-29/`.
@@ -12,6 +24,12 @@
 - Added aimed spot lights to the four floodlight towers and refreshed `NewChandigarh_Cricket_Vite_Source.zip`; the ZIP integrity check passed.
 - Prepared `playcanvas-editor-port/` with `.mjs` versions of the game modules, an Editor script wrapper, the existing Classic scripts, original GLB, and manual scene setup notes.
 - Packaged the manual Editor script port separately as `NewChandigarh_PlayCanvas_Editor_Script_Port.zip` and checked both generated ZIPs for archive errors.
+- Added timed F/G four and six shot controls with boundary-reaching trajectories, confetti celebrations for fours/sixes, and a winner card showing both innings and the victory margin with a longer party effect.
+- Added physics-step tests proving four/six boundary outcomes from either bowling end.
+- Replaced automatic running with explicit R/Call run input, capped at three attempts; completed crossings alone add runs and odd totals update the striker.
+- Added a sideline ball-follow camera, direction tracker, C-toggle umpire camera, low-poly umpires and protective details on batter models.
+- Added visible ground pickup and throw-to-wicket flow plus run-out scoring. Updated the rules guide to list remaining unimplemented Laws honestly.
+- Validated 15 Node tests and the Vite production build. Browser rendering still has not been visually verified in this environment.
 
 ## 2026-12-27
 

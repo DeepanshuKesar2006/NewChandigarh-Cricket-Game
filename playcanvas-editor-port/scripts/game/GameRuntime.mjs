@@ -1,5 +1,5 @@
 import * as pc from 'playcanvas';
-import { BallSimulation } from './BallSimulation.mjs';
+import { BallSimulation, pitchTarget } from './BallSimulation.mjs';
 import { createCricketActor, createMaterial, addPrimitive } from './ActorFactory.mjs';
 import { FieldingAI } from './FieldingAI.mjs';
 import { MatchHUD } from './MatchHUD.mjs';
@@ -26,6 +26,8 @@ export class GameRuntime {
         this.strikerEnd = -1;
         this.runState = null;
         this.pendingRunOutcome = null;
+        this.broadcastActive = false;
+        this.umpireViewActive = false;
         this.audio = new AudioManager();
         this.hud = new MatchHUD();
         this.actorRoot = new pc.Entity('CricketActors');
@@ -35,10 +37,13 @@ export class GameRuntime {
         this.ball = new BallSimulation(app, this.actorRoot);
         this.fielding = new FieldingAI(this.fielders);
         this.makeWickets();
+        this.makeBroadcastCameras();
         this.setFirstPerson(false);
         this.setStrikerEnd(this.strikerEnd);
         this.hud.showMenu((mode, overs, selection) => this.startGame(mode, overs, selection));
         this.hud.bindDeliver(() => this.deliver());
+        this.hud.bindShots((shot) => this.swing(shot));
+        this.hud.bindRun(() => this.callRun());
         this.hud.bindAudio((volume, muted) => {
             this.audio.setMaster(volume);
             this.audio.setMuted(muted);
@@ -73,6 +78,73 @@ export class GameRuntime {
             runSpeed: index < 2 ? 7.4 : 8.5,
             entity: createCricketActor(this.actorRoot, `Fielder - ${name}`, [x,0,z], index % 2 ? [0.72,0.10,0.08] : [0.62,0.07,0.06], [0.82,0.84,0.82], 'fielder')
         }));
+        this.umpires = [
+            createCricketActor(this.actorRoot, 'Square-leg umpire', [4.2, 0, 0], [0.92, 0.92, 0.88], [0.88, 0.84, 0.72], 'umpire'),
+            createCricketActor(this.actorRoot, 'Bowler-end umpire', [1.1, 0, 11.6], [0.92, 0.92, 0.88], [0.88, 0.84, 0.72], 'umpire')
+        ];
+        this.umpires[1].setEulerAngles(0, 180, 0);
+    }
+
+    makeBroadcastCameras() {
+        this.runCameraEntity = new pc.Entity('RunCamera');
+        this.runCameraEntity.addComponent('camera', { enabled: false, fov: 68, nearClip: 0.1, farClip: 900, clearColor: new pc.Color(0.2, 0.42, 0.63) });
+        this.app.root.addChild(this.runCameraEntity);
+        this.umpireCameraEntity = new pc.Entity('UmpireCamera');
+        this.umpireCameraEntity.addComponent('camera', { enabled: false, fov: 62, nearClip: 0.1, farClip: 900, clearColor: new pc.Color(0.2, 0.42, 0.63) });
+        this.app.root.addChild(this.umpireCameraEntity);
+        this.positionUmpireCamera();
+    }
+
+    positionUmpireCamera() {
+        if (!this.umpireCameraEntity) return;
+        const end = this.strikerEnd || -1;
+        this.umpireCameraEntity.setPosition(5.2, 3.7, end * 14.5);
+        this.umpireCameraEntity.lookAt(0, 1.1, 0);
+    }
+
+    setBroadcastView() {
+        this.broadcastActive = true;
+        this.umpireViewActive = false;
+        this.firstPerson = false;
+        if (this.batterActors) this.batterActors.forEach((actor) => { actor.enabled = true; });
+        if (this.viewBat) this.viewBat.enabled = false;
+        const playerCamera = this.app.root.findByName('PlayerCamera');
+        const overviewCamera = this.app.root.findByName('OverviewCamera');
+        if (playerCamera?.camera) playerCamera.camera.enabled = false;
+        if (overviewCamera?.camera) overviewCamera.camera.enabled = false;
+        const controller = this.app.root.findByName('Player')?.script?.firstPersonMovement;
+        if (controller) controller.walking = false;
+        if (this.runCameraEntity?.camera) this.runCameraEntity.camera.enabled = true;
+        if (this.umpireCameraEntity?.camera) this.umpireCameraEntity.camera.enabled = false;
+        this.updateBroadcastCamera();
+    }
+
+    updateBroadcastCamera() {
+        if (!this.runCameraEntity || !this.broadcastActive) return;
+        const p = this.ball.position;
+        const fielderPosition = this.fielding.chaser?.entity.getPosition();
+        const focusX = fielderPosition ? p[0] * 0.66 + fielderPosition.x * 0.34 : p[0];
+        const focusZ = fielderPosition ? p[2] * 0.66 + fielderPosition.z * 0.34 : p[2];
+        const focusY = Math.max(1, p[1] * 0.32);
+        this.runCameraEntity.setPosition(focusX + 86, 44, focusZ + 14);
+        this.runCameraEntity.lookAt(focusX, focusY, focusZ);
+    }
+
+    toggleUmpireView() {
+        this.umpireViewActive = !this.umpireViewActive;
+        this.broadcastActive = false;
+        this.firstPerson = false;
+        if (this.batterActors) this.batterActors.forEach((actor) => { actor.enabled = true; });
+        if (this.viewBat) this.viewBat.enabled = false;
+        const playerCamera = this.app.root.findByName('PlayerCamera');
+        const overviewCamera = this.app.root.findByName('OverviewCamera');
+        if (playerCamera?.camera) playerCamera.camera.enabled = false;
+        if (overviewCamera?.camera) overviewCamera.camera.enabled = !this.umpireViewActive;
+        if (this.runCameraEntity?.camera) this.runCameraEntity.camera.enabled = false;
+        if (this.umpireCameraEntity?.camera) this.umpireCameraEntity.camera.enabled = this.umpireViewActive;
+        const controller = this.app.root.findByName('Player')?.script?.firstPersonMovement;
+        if (controller) controller.walking = false;
+        this.hud.setMessage(this.umpireViewActive ? 'Umpire view · C to return' : 'Stadium view');
     }
 
     makeViewBat() {
@@ -90,12 +162,18 @@ export class GameRuntime {
 
     setFirstPerson(active) {
         this.firstPerson = active;
+        this.broadcastActive = false;
+        this.umpireViewActive = false;
         if (this.batterActors) this.batterActors.forEach((actor) => { actor.enabled = !active || actor !== this.strikerActor; });
         if (this.viewBat) this.viewBat.enabled = active;
         const playerCamera = this.app.root.findByName('PlayerCamera');
         const overviewCamera = this.app.root.findByName('OverviewCamera');
         if (playerCamera && playerCamera.camera) playerCamera.camera.enabled = active;
         if (overviewCamera && overviewCamera.camera) overviewCamera.camera.enabled = !active;
+        if (this.runCameraEntity?.camera) this.runCameraEntity.camera.enabled = false;
+        if (this.umpireCameraEntity?.camera) this.umpireCameraEntity.camera.enabled = false;
+        const controller = this.app.root.findByName('Player')?.script?.firstPersonMovement;
+        if (controller) controller.walking = active;
     }
 
     setStrikerEnd(end) {
@@ -121,6 +199,7 @@ export class GameRuntime {
             this.keeper.setPosition(0, 0, this.strikerEnd * 16);
             this.keeper.setEulerAngles(0, this.strikerEnd < 0 ? 180 : 0, 0);
         }
+        this.positionUmpireCamera();
         if (this.firstPerson !== undefined) this.setFirstPerson(this.firstPerson);
     }
 
@@ -158,22 +237,32 @@ export class GameRuntime {
     }
 
     startRunning() {
-        this.runState = { elapsed: 0, duration: 1.95, completedRuns: 0, maxRuns: 3, initialStriker: this.strikerActor, initialNonStriker: this.nonStrikerActor };
-        this.hud.setMessage('RUNNING!');
+        this.runState = { elapsed: 0, duration: 1.55, completedRuns: 0, requestedRuns: 0, maxRuns: 3 };
+        this.hud.setMessage('Ball in play · call runs with R or the Run button');
+    }
+
+    callRun() {
+        if (this.phase !== 'playing' || !this.runState || !['struck', 'thrown'].includes(this.ball.state)) return;
+        if (this.runState.requestedRuns >= this.runState.maxRuns) {
+            this.hud.setMessage('Three runs called · wait for the ball');
+            return;
+        }
+        this.runState.requestedRuns += 1;
+        this.hud.setMessage(`RUN ${this.runState.requestedRuns} CALLED · ${this.runState.completedRuns} complete`);
     }
 
     updateRunners(dt) {
         const run = this.runState;
-        if (!run || run.completedRuns >= run.maxRuns) return;
+        if (!run || run.completedRuns >= run.requestedRuns) return;
         run.elapsed += Math.min(dt, 0.05);
-        while (run.elapsed >= run.duration && run.completedRuns < run.maxRuns) {
+        while (run.elapsed >= run.duration && run.completedRuns < run.requestedRuns) {
             run.elapsed -= run.duration;
             run.completedRuns += 1;
             [this.strikerActor, this.nonStrikerActor] = [this.nonStrikerActor, this.strikerActor];
             this.batter = this.strikerActor;
             if (this.firstPerson) this.setFirstPerson(true);
         }
-        const progress = run.completedRuns >= run.maxRuns ? 0 : Math.max(0, run.elapsed / run.duration);
+        const progress = run.completedRuns >= run.requestedRuns ? 0 : Math.max(0, run.elapsed / run.duration);
         const from = this.strikerEnd * 7.6;
         const to = -from;
         this.strikerActor.setPosition(0.72, Math.sin(progress * Math.PI) * 0.08, from + (to - from) * progress);
@@ -222,6 +311,21 @@ export class GameRuntime {
             addPrimitive(set, 'Match bail', 'box', [0.1,1.39,0], [0.24,0.07,0.08], wood);
             this.wickets.push(set);
         }
+        const markerMaterial = createMaterial('Bowler pitch target marker', [1.0, 0.66, 0.08], 0.05, 35);
+        markerMaterial.emissive = new pc.Color(0.48, 0.20, 0.015);
+        markerMaterial.update();
+        this.pitchTargetMarker = new pc.Entity('Bowler selected pitch spot');
+        addPrimitive(this.pitchTargetMarker, 'Pitch spot marker', 'cylinder', [0,0,0], [1.0,0.055,1.0], markerMaterial);
+        this.actorRoot.addChild(this.pitchTargetMarker);
+        this.pitchTargetMarker.enabled = false;
+    }
+
+    updatePitchTargetMarker() {
+        if (!this.pitchTargetMarker || !this.hud || !this.match) return;
+        const options = this.hud.deliveryOptions(this.strikerEnd);
+        const lineX = options.line === 'left' ? -0.9 : options.line === 'right' ? 0.9 : options.line === 'wide-off' ? -4.3 : options.line === 'wide-leg' ? 4.3 : 0;
+        this.pitchTargetMarker.setPosition(lineX, 0.50, pitchTarget(this.strikerEnd, options.pitchDistance));
+        this.pitchTargetMarker.enabled = this.phase === 'ready';
     }
 
     startGame(mode, overs, selection = null) {
@@ -263,8 +367,10 @@ export class GameRuntime {
         this.deliveryNumber += 1;
         this.deliveryElapsed = 0;
         this.swingRemaining = 0;
+        this.swingBoundaryRuns = 0;
         this.fielding.reset();
         const delivery = this.hud.deliveryOptions(this.strikerEnd);
+        if (this.pitchTargetMarker) this.pitchTargetMarker.enabled = false;
         this.ball.deliver(delivery);
         this.lastBounceCount = 0;
         this.currentIsNoBall = delivery.noBall;
@@ -273,16 +379,18 @@ export class GameRuntime {
         this.audio.play('bowl');
     }
 
-    swing(power) {
+    swing(shot = 'drive') {
         if (this.phase !== 'playing' || this.ball.state !== 'delivered') return;
         const keyboard = this.app.keyboard;
         this.swingDirection = keyboard.isPressed(pc.KEY_A) ? -1 : keyboard.isPressed(pc.KEY_D) ? 1 : 0;
-        this.swingPower = power;
-        this.swingRemaining = power ? 0.42 : 0.32;
+        this.swingPower = shot !== 'drive';
+        this.swingBoundaryRuns = shot === 'four' ? 4 : shot === 'six' ? 6 : 0;
+        this.swingRemaining = this.swingPower ? 0.52 : 0.38;
         const visibleBat = this.viewBat && this.viewBat.enabled ? this.viewBat : this.strikerActor.bat;
-        if (visibleBat) visibleBat.setLocalEulerAngles(power ? -12 : 8, 0, this.swingDirection * 24 + (power ? 82 : 58));
-        this.audio.play(power ? 'power' : 'bat');
-        this.hud.setMessage(power ? 'Power shot!' : 'Drive!');
+        if (visibleBat) visibleBat.setLocalEulerAngles(this.swingPower ? -12 : 8, 0, this.swingDirection * 24 + (this.swingPower ? 82 : 58));
+        this.audio.play(this.swingPower ? 'power' : 'bat');
+        const message = this.swingBoundaryRuns === 4 ? 'Boundary drive · GO FOR FOUR!' : this.swingBoundaryRuns === 6 ? 'Lofted shot · GO FOR SIX!' : this.swingPower ? 'Power shot!' : 'Drive!';
+        this.hud.setMessage(message);
     }
 
     checkBatContact() {
@@ -291,19 +399,33 @@ export class GameRuntime {
         const distance = Math.hypot(p[0] - this.swingDirection * 0.35, p[1] - 1.2, p[2] - this.strikerEnd * 7.6);
         if (distance > 1.25) return false;
         const quality = Math.max(0.65, 1.15 - distance * 0.28);
-        const hit = this.ball.strike(this.swingDirection, this.swingPower);
+        const hit = this.ball.strike(this.swingDirection, this.swingPower, this.swingBoundaryRuns);
         if (hit) {
-            this.ball.velocity[1] *= quality;
-            this.ball.velocity[2] *= quality;
-            this.fielding.start(this.ball);
-            this.startRunning();
-            if (quality > 0.88) this.hud.setMessage('Sweetly timed! · RUN!');
+            this.setBroadcastView();
+            if (this.swingBoundaryRuns > 0) {
+                this.hud.setMessage(this.swingBoundaryRuns === 4 ? 'FOUR SHOT!' : 'SIX SHOT!');
+            } else {
+                this.ball.velocity[1] *= quality;
+                this.ball.velocity[2] *= quality;
+                this.fielding.start(this.ball);
+                this.startRunning();
+                if (quality > 0.88) this.hud.setMessage('Sweetly timed! · RUN!');
+            }
+            this.swingBoundaryRuns = 0;
         }
         return hit;
     }
 
     update(dt) {
-        if (this.phase === 'menu' || this.phase === 'paused' || this.phase === 'innings-break' || this.phase === 'complete') return;
+        if (this.phase === 'innings-break') {
+            if (this.app.keyboard?.wasPressed(pc.KEY_SPACE)) { this.continueMatch(); return; }
+            this.inningsBreakRemaining = Math.max(0, this.inningsBreakRemaining - dt);
+            this.hud.setInningsCountdown(Math.ceil(this.inningsBreakRemaining));
+            if (this.inningsBreakRemaining <= 0) this.continueMatch();
+            return;
+        }
+        if (this.phase === 'menu' || this.phase === 'paused' || this.phase === 'complete') return;
+        this.updatePitchTargetMarker();
         const keyboard = this.app.keyboard;
         if (keyboard && this.phase !== 'result') {
             const activeElement = document.activeElement;
@@ -313,24 +435,17 @@ export class GameRuntime {
                 return;
             }
             if (this.phase === 'ready' && keyboard.wasPressed(pc.KEY_SPACE)) this.deliver();
-            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_J)) this.swing(false);
-            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_K)) this.swing(true);
+            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_J)) this.swing('drive');
+            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_K)) this.swing('power');
+            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_F)) this.swing('four');
+            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_G)) this.swing('six');
+            else if (this.phase === 'playing' && keyboard.wasPressed(pc.KEY_R)) this.callRun();
+            else if ((this.phase === 'playing' || this.phase === 'ready') && keyboard.wasPressed(pc.KEY_C)) this.toggleUmpireView();
         }
 
         if (this.phase === 'result') {
             this.messageTimer -= dt;
             if (this.messageTimer <= 0) this.afterResult();
-            return;
-        }
-        if (this.phase === 'running') {
-            this.updateRunners(dt);
-            if (this.pendingRunOutcome && this.runState && this.runState.completedRuns >= this.pendingRunOutcome.runs) {
-                const outcome = { ...this.pendingRunOutcome, finishRuns: false, runs: this.runState.completedRuns };
-                this.pendingRunOutcome = null;
-                this.runState = null;
-                this.setRunnerFormation();
-                this.finalizeDelivery(outcome);
-            }
             return;
         }
         if (this.phase !== 'playing') return;
@@ -339,6 +454,8 @@ export class GameRuntime {
         this.swingRemaining = Math.max(0, this.swingRemaining - dt);
         const event = this.ball.update(dt);
         if (this.runState) this.updateRunners(dt);
+        this.updateBroadcastCamera();
+        if (this.ball.state === 'struck' || this.ball.state === 'thrown') this.hud.updateBallTracker(this.ball.position, this.ball.velocity, this.ball.state === 'thrown' ? 'fielder throw' : 'in flight');
         if (this.ball.bounces !== this.lastBounceCount) {
             this.lastBounceCount = this.ball.bounces;
             this.audio.play('bounce', 0.75);
@@ -353,16 +470,28 @@ export class GameRuntime {
                 this.resolve({ wicket: true, label: 'Bowled!' });
             } else if (event.type === 'boundary') {
                 this.audio.play('boundary');
+                this.hud.celebrateBoundary(event.runs);
                 this.resolve({ runs: event.runs, label: event.runs === 6 ? 'SIX!' : 'FOUR!' });
             } else if (event.type === 'missed') {
                 this.resolve({ runs: 0, label: 'Dot ball · missed' });
             } else if (event.type === 'wide') {
                 this.resolve({ extraType: 'wide', extraRuns: 0, label: 'Wide · 1 extra' });
             } else if (event.type === 'settled') {
-                const runs = this.runsFromDistance();
-                this.resolve({ runs, finishRuns: true, label: `${runs} run${runs === 1 ? '' : 's'}` });
+                if (!this.fielding.active) {
+                    const runs = this.runState ? this.runState.completedRuns : 0;
+                    this.resolve({ runs, label: `${runs} run${runs === 1 ? '' : 's'} · ball held` });
+                }
+            } else if (event.type === 'throw-complete') {
+                const runs = this.runState ? this.runState.completedRuns : 0;
+                const runout = this.runState && this.runState.completedRuns < this.runState.requestedRuns;
+                const targetZ = this.strikerEnd * 10;
+                const nearestRunner = this.batterActors.slice().sort((a, b) => Math.abs(a.getPosition().z - targetZ) - Math.abs(b.getPosition().z - targetZ))[0];
+                const dismissedPlayerName = nearestRunner?.name.replace(/^Batter - /, '');
+                this.resolve(runout
+                    ? { wicket: true, dismissalType: 'run-out', runs, dismissedPlayerName, label: `RUN OUT! · ${fieldingEventName(this.fielding.chaser)} hits the stumps` }
+                    : { runs, label: `Fielder's throw · ${runs} run${runs === 1 ? '' : 's'}` });
             }
-            return;
+            if (event.type !== 'settled' || !this.fielding.active) return;
         }
         if (this.ball.state === 'struck') {
             const fieldingEvent = this.fielding.update(dt, this.ball);
@@ -370,8 +499,11 @@ export class GameRuntime {
                 if (fieldingEvent.type === 'caught') this.resolve({ wicket: true, runs: this.runState ? this.runState.completedRuns : 0, label: `Caught · ${fieldingEvent.fielder}` });
                 else {
                     this.audio.play('pickup', 0.75);
-                    const runs = this.runState ? this.runState.completedRuns : 0;
-                    this.resolve({ runs, label: `${fieldingEvent.fielder} fields · ${runs} run${runs === 1 ? '' : 's'}` });
+                    const actor = fieldingEvent.fielderEntity;
+                    if (actor?.runParts?.rightArm) actor.runParts.rightArm.setLocalEulerAngles(-76, 0, 28);
+                    const targetZ = this.strikerEnd * 10;
+                    this.ball.throwTo([0, 1.45, targetZ]);
+                    this.hud.setMessage(`${fieldingEvent.fielder} picks up · throw to the wicket!`);
                 }
                 return;
             }
@@ -379,38 +511,14 @@ export class GameRuntime {
         if (this.deliveryElapsed > 8) this.resolve({ runs: 0, label: 'Delivery complete · dot ball' });
     }
 
-    runsFromDistance() {
-        const hit = this.ball.lastHitPosition || [0,0,0];
-        const distance = Math.hypot(this.ball.position[0] - hit[0], this.ball.position[2] - hit[2]);
-        return Math.max(0, Math.min(3, Math.floor(distance / 24)));
-    }
-
     resolve(outcome) {
         if (this.phase !== 'playing') return;
         let finalOutcome = this.currentIsNoBall
-            ? { ...outcome, wicket: false, extraType: 'no-ball', extraRuns: 0, label: outcome.wicket ? 'No-ball · not out' : `${outcome.label || 'Delivery'} · no-ball +1` }
+            ? { ...outcome, wicket: Boolean(outcome.wicket && outcome.dismissalType === 'run-out'), extraType: 'no-ball', extraRuns: 0, label: outcome.wicket && outcome.dismissalType !== 'run-out' ? 'No-ball · not out' : `${outcome.label || 'Delivery'} · no-ball +1` }
             : { ...outcome };
-        if (this.runState && finalOutcome.runs >= 4 && finalOutcome.runs % 2 === 0) {
-            this.strikerActor = this.runState.initialStriker;
-            this.nonStrikerActor = this.runState.initialNonStriker;
-            this.batter = this.strikerActor;
-        }
         if (this.runState && finalOutcome.wicket) finalOutcome.runs = this.runState.completedRuns;
         if (this.runState && !finalOutcome.wicket) {
-            if (finalOutcome.finishRuns) {
-                const target = Math.max(this.runState.completedRuns, Math.min(3, Math.max(0, finalOutcome.runs || 0)));
-                finalOutcome.runs = target;
-                if (target > this.runState.completedRuns) {
-                    this.pendingRunOutcome = finalOutcome;
-                    this.phase = 'running';
-                    this.ball.stop();
-                    this.fielding.reset();
-                    this.hud.setMessage('RUN! · sprint to the crease');
-                    return;
-                }
-            } else if (finalOutcome.runs < 4) {
-                finalOutcome.runs = this.runState.completedRuns;
-            }
+            finalOutcome.runs = this.runState.completedRuns;
         }
         this.runState = null;
         this.pendingRunOutcome = null;
@@ -422,6 +530,7 @@ export class GameRuntime {
         const result = recordMatchDelivery(this.match, { ...finalOutcome, deliveryId: `delivery-${this.deliveryNumber}` });
         if (!result.accepted) return;
         this.match = result.match;
+        this.hud.updateBallTracker(null, null);
         this.lastOverCompleted = result.overCompleted;
         this.ball.stop();
         this.fielding.reset();
@@ -440,6 +549,7 @@ export class GameRuntime {
         if (innings.completed) {
             if (this.match.inningsNumber === 1 && this.mode === 'match') {
                 this.phase = 'innings-break';
+                this.inningsBreakRemaining = 4;
                 window.cricketGameRunning = false;
                 this.hud.showInningsBreak(`${this.match.battingTeam}: ${innings.runs}/${innings.wickets} · ${this.match.bowlingTeam} need ${innings.runs + 1}`, () => this.continueMatch());
             } else if (this.match.inningsNumber === 1 && this.mode === 'practice') {
@@ -449,6 +559,7 @@ export class GameRuntime {
                 this.strikerEnd = -1;
                 this.setInningsPlayers();
                 this.phase = 'ready';
+                this.setFirstPerson(true);
                 window.cricketGameRunning = true;
                 this.resetPlayers();
                 this.ball.reset();
@@ -456,12 +567,13 @@ export class GameRuntime {
             } else {
                 this.phase = 'complete';
                 window.cricketGameRunning = false;
-                this.hud.showResult(this.match.result || 'Match complete', () => this.returnToMenu());
+                this.hud.showResult(this.match, () => this.returnToMenu());
             }
             return;
         }
         this.lastOverCompleted = false;
         this.phase = 'ready';
+        this.setFirstPerson(true);
         window.cricketGameRunning = true;
         this.resetPlayers();
         this.ball.reset();
@@ -469,6 +581,7 @@ export class GameRuntime {
     }
 
     continueMatch() {
+        if (this.phase !== 'innings-break') return;
         this.match = startSecondInnings(this.match);
         this.phase = 'ready';
         this.deliveryNumber = 0;
@@ -476,11 +589,12 @@ export class GameRuntime {
         this.nonStrikerActor = this.batterActors[1];
         this.strikerEnd = -1;
         this.setInningsPlayers();
+        this.setFirstPerson(true);
         this.resetPlayers();
         this.ball.reset();
         window.cricketGameRunning = true;
         this.hud.showPlaying();
-        this.hud.update(this.match, 'Second innings · bowl to defend the target.');
+        this.hud.update(this.match, 'Second innings · your team is bowling. Set pace, line and pitch spot, then press Space.');
     }
 
     pause() {
@@ -508,6 +622,8 @@ export class GameRuntime {
         this.hud.showMenu((mode, overs, selection) => this.startGame(mode, overs, selection));
     }
 }
+
+function fieldingEventName(chaser) { return chaser?.name || 'Fielder'; }
 
 export function attachGameRuntime(app) {
     if (window.cricketGame) return window.cricketGame;

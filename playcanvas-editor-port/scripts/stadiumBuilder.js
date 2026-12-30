@@ -15,8 +15,12 @@ StadiumBuilder.prototype.initialize = function () {
         this.buildPavilion();
         this.buildFloodlights();
         this.buildTeamAreas();
+        this.buildSurroundings();
+        this.buildAtmosphere();
         this.commitMeshes();
+        this.buildSignage();
         this.configureCameras();
+        this.configureDaylight();
         var imported = this.app.root.findByName('StadiumMesh');
         if (imported) imported.enabled = this.showImportedBlockout;
         var actors = this.app.root.findByName('CricketActors');
@@ -33,7 +37,7 @@ StadiumBuilder.prototype.buildMaterials = function () {
         var material = new pc.StandardMaterial();
         material.name = name;
         material.diffuse = new pc.Color(color[0], color[1], color[2]);
-        material.ambient = new pc.Color(color[0] * 0.55, color[1] * 0.55, color[2] * 0.55);
+        material.ambient = new pc.Color(color[0] * 0.72, color[1] * 0.72, color[2] * 0.72);
         material.metalness = metalness || 0;
         material.shininess = gloss || 12;
         material.emissive = emissive ? new pc.Color(emissive[0], emissive[1], emissive[2]) : new pc.Color(0, 0, 0);
@@ -42,20 +46,31 @@ StadiumBuilder.prototype.buildMaterials = function () {
         return material;
     };
     this.materials = {
-        grass: make('Outfield grass', [0.10, 0.34, 0.12]),
-        grassAlt: make('Mown grass bands', [0.15, 0.43, 0.16]),
-        pitch: make('Prepared cricket pitch', [0.56, 0.36, 0.20]),
-        line: make('Crease and boundary paint', [0.94, 0.92, 0.78]),
-        boundary: make('Boundary rope', [0.96, 0.91, 0.72]),
+        grass: make('Outfield grass - emerald', [0.12, 0.39, 0.13]),
+        grassAlt: make('Outfield grass - sunlit mowing bands', [0.19, 0.49, 0.17]),
+        pitch: make('Prepared cricket pitch - clay', [0.61, 0.39, 0.22]),
+        line: make('Crease and boundary paint', [0.98, 0.96, 0.83]),
+        boundary: make('Boundary rope', [0.98, 0.93, 0.76]),
         wicket: make('Wicket timber', [0.82, 0.70, 0.46]),
-        seatBlue: make('Lower and upper blue seating', [0.035, 0.13, 0.38]),
-        seatRed: make('Alternating red seating blocks', [0.55, 0.055, 0.045]),
-        concrete: make('Warm stadium concrete', [0.43, 0.47, 0.48]),
-        facade: make('Pavilion facade', [0.69, 0.72, 0.70]),
-        glass: make('Pavilion glazing', [0.045, 0.19, 0.24], 0.25, 40),
-        roof: make('Roof canopy', [0.12, 0.16, 0.20], 0.18, 28),
+        seatBlue: make('Lower and upper blue seating', [0.035, 0.18, 0.48]),
+        seatRed: make('Alternating red seating blocks', [0.68, 0.075, 0.055]),
+        seatNavy: make('Seat back details', [0.025, 0.085, 0.19]),
+        stair: make('Visible pale concrete stair aisles', [0.68, 0.72, 0.72]),
+        trim: make('Stadium architectural trim', [0.91, 0.86, 0.68]),
+        concrete: make('Warm stadium concrete', [0.53, 0.57, 0.58]),
+        facade: make('Pavilion facade', [0.78, 0.81, 0.79]),
+        glass: make('Pavilion glazing', [0.08, 0.31, 0.40], 0.25, 40),
+        roof: make('Roof canopy', [0.10, 0.15, 0.20], 0.18, 28),
         metal: make('Floodlight steel', [0.12, 0.14, 0.15], 0.3, 22),
-        lamp: make('Floodlight panels', [0.92, 0.88, 0.68], 0, 18, [0.18, 0.16, 0.10])
+        lamp: make('Floodlight panels', [0.92, 0.88, 0.68], 0, 18, [0.18, 0.16, 0.10]),
+        park: make('Outer landscaped grounds', [0.22, 0.38, 0.20]),
+        road: make('Access road asphalt', [0.15, 0.19, 0.21]),
+        roadMark: make('Road lane paint', [0.93, 0.87, 0.62]),
+        treeTrunk: make('Landscape tree trunks', [0.31, 0.19, 0.11]),
+        treeCanopy: make('Landscape tree canopy', [0.12, 0.34, 0.18]),
+        cityA: make('Surrounding low-rise buildings', [0.72, 0.75, 0.72]),
+        cityB: make('Surrounding civic buildings', [0.58, 0.68, 0.71]),
+        cityGlass: make('Surrounding building windows', [0.12, 0.38, 0.49], 0.15, 24)
     };
     this.materials.crowdBlue = make('Crowd shirts - blue', [0.06, 0.28, 0.72]);
     this.materials.crowdGold = make('Crowd shirts - gold', [0.92, 0.53, 0.12]);
@@ -63,8 +78,14 @@ StadiumBuilder.prototype.buildMaterials = function () {
 };
 
 StadiumBuilder.prototype.group = function (key) {
-    if (!this.groups[key]) this.groups[key] = { positions: [], indices: [] };
+    if (!this.groups[key]) this.groups[key] = { positions: [], indices: [], uvs: [] };
     return this.groups[key];
+};
+
+StadiumBuilder.prototype.triangle = function (key, a, b, c) {
+    var g = this.group(key), n = g.positions.length / 3;
+    g.positions.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+    g.indices.push(n,n+1,n+2);
 };
 
 StadiumBuilder.prototype.quad = function (key, a, b, c, d) {
@@ -91,12 +112,10 @@ StadiumBuilder.prototype.ellipsePoint = function (angle, rx, rz, y) {
 };
 
 StadiumBuilder.prototype.buildGround = function () {
-    var segments = 96;
-    for (var i = 0; i < segments; i++) {
-        var a0 = (i / segments) * Math.PI * 2;
-        var a1 = ((i + 1) / segments) * Math.PI * 2;
-        var key = (i % 12 < 6) ? 'grass' : 'grassAlt';
-        this.quad(key, [0,0.16,0], this.ellipsePoint(a1, 128, 108, 0.16), this.ellipsePoint(a0, 128, 108, 0.16), [0,0.16,0]);
+    for (var band = 0; band < 10; band++) {
+        var innerX = 128 * band / 10, innerZ = 108 * band / 10;
+        var outerX = 128 * (band + 1) / 10, outerZ = 108 * (band + 1) / 10;
+        this.annulus(band % 2 ? 'grassAlt' : 'grass', Math.max(0.6, innerX), Math.max(0.6, innerZ), outerX, outerZ, 0.14, 0.18, 128);
     }
 };
 
@@ -156,33 +175,44 @@ StadiumBuilder.prototype.buildBowl = function () {
     var segments = 128;
     var innerX = 132, innerZ = 112;
     for (var tier = 0; tier < tiers; tier++) {
-        var r0x = innerX + tier * 6.3, r0z = innerZ + tier * 6.3;
-        var r1x = r0x + 6.3, r1z = r0z + 6.3;
-        var y = 2.6 + tier * 3.05;
-        var lower = Math.max(0.6, y - 1.9);
-        for (var seg = 0; seg < segments; seg++) {
-            var a0 = seg / segments * Math.PI * 2;
-            var a1 = (seg + 1) / segments * Math.PI * 2;
-            var angle = (a0 + a1) * 0.5;
-            // Leave broad openings for the pavilion, screens and service entrances.
-            if ((angle > 4.25 && angle < 5.17) || (angle > 1.11 && angle < 1.72)) continue;
-            var colorKey = (Math.floor(angle / (Math.PI / 4)) % 2 === 0) ? 'seatBlue' : 'seatRed';
-            var p0 = this.ellipsePoint(a0, r0x, r0z, y);
-            var p1 = this.ellipsePoint(a1, r0x, r0z, y);
-            var p2 = this.ellipsePoint(a1, r1x, r1z, y + 0.5);
-            var p3 = this.ellipsePoint(a0, r1x, r1z, y + 0.5);
-            this.quad(colorKey, p0, p1, p2, p3);
-            this.quad('concrete', this.ellipsePoint(a0,r0x,r0z,lower), this.ellipsePoint(a1,r0x,r0z,lower), p1, p0);
+        var tierX = innerX + tier * 6.3, tierZ = innerZ + tier * 6.3;
+        var tierY = 2.5 + tier * 3.1;
+        var rowWidth = 1.26;
+        for (var row = 0; row < 5; row++) {
+            var r0x = tierX + row * rowWidth, r0z = tierZ + row * rowWidth;
+            var r1x = r0x + rowWidth, r1z = r0z + rowWidth;
+            var y0 = tierY + row * 0.61, y1 = y0 + 0.48;
+            for (var seg = 0; seg < segments; seg++) {
+                var a0 = seg / segments * Math.PI * 2;
+                var a1 = (seg + 1) / segments * Math.PI * 2;
+                var angle = (a0 + a1) * 0.5;
+                // Preserve broad entry openings and cut eight readable stair aisles through each tier.
+                if ((angle > 4.25 && angle < 5.17) || (angle > 1.11 && angle < 1.72)) continue;
+                var aisleAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+                var aisleGap = Math.abs(Math.atan2(Math.sin(angle - aisleAngle), Math.cos(angle - aisleAngle)));
+                if (aisleGap < 0.027) continue;
+                var colorKey = (Math.floor(angle / (Math.PI / 4)) % 2 === 0) ? 'seatBlue' : 'seatRed';
+                var inner0 = this.ellipsePoint(a0, r0x, r0z, y1);
+                var inner1 = this.ellipsePoint(a1, r0x, r0z, y1);
+                var outer0 = this.ellipsePoint(a0, r1x, r1z, y1);
+                var outer1 = this.ellipsePoint(a1, r1x, r1z, y1);
+                this.quad(colorKey, inner0, inner1, outer1, outer0); // flat, visible seat tread
+                this.quad('concrete', this.ellipsePoint(a0,r0x,r0z,y0), this.ellipsePoint(a1,r0x,r0z,y0), inner1, inner0); // front riser
+                this.quad('seatNavy', this.ellipsePoint(a0,r1x,r1z,y1), this.ellipsePoint(a1,r1x,r1z,y1), this.ellipsePoint(a1,r1x,r1z,y1+0.27), this.ellipsePoint(a0,r1x,r1z,y1+0.27)); // seat back
+            }
         }
-        // Eight radial concrete aisles break up the coloured seating blocks.
+        // Each aisle is built as individual broad treads with a contrasting riser face.
         for (var aisle = 0; aisle < 8; aisle++) {
-            var a = aisle * Math.PI / 4;
-            var half = 0.018;
-            var innerA = this.ellipsePoint(a-half, r0x, r0z, y + 0.56);
-            var innerB = this.ellipsePoint(a+half, r0x, r0z, y + 0.56);
-            var outerA = this.ellipsePoint(a-half, r1x, r1z, y + 0.56);
-            var outerB = this.ellipsePoint(a+half, r1x, r1z, y + 0.56);
-            this.quad('concrete', innerA, innerB, outerB, outerA);
+            var a = aisle * Math.PI / 4, half = 0.027;
+            for (var step = 0; step < 5; step++) {
+                var ri = tierX + step * rowWidth, rz = tierZ + step * rowWidth;
+                var ro = ri + rowWidth, roz = rz + rowWidth;
+                var y0 = tierY + step * 0.61, y1 = y0 + 0.48;
+                var leftIn = this.ellipsePoint(a-half,ri,rz,y1), rightIn = this.ellipsePoint(a+half,ri,rz,y1);
+                var rightOut = this.ellipsePoint(a+half,ro,roz,y1), leftOut = this.ellipsePoint(a-half,ro,roz,y1);
+                this.quad('stair', leftIn, rightIn, rightOut, leftOut);
+                this.quad('concrete', this.ellipsePoint(a-half,ri,rz,y0), this.ellipsePoint(a+half,ri,rz,y0), rightIn, leftIn);
+            }
         }
     }
     // Continuous cantilever canopy over the upper seating, opened over the main pavilion.
@@ -200,22 +230,23 @@ StadiumBuilder.prototype.buildCrowd = function () {
     var tiers = 7;
     var segments = 128;
     for (var tier = 0; tier < tiers; tier++) {
-        var innerX = 132 + tier * 6.3;
-        var innerZ = 112 + tier * 6.3;
-        var seatY = 2.6 + tier * 3.05;
-        for (var seg = 0; seg < segments; seg += 4) {
-            var angle = (seg + 1.6) / segments * Math.PI * 2;
-            if ((angle > 4.25 && angle < 5.17) || (angle > 1.11 && angle < 1.72)) continue;
-            if (Math.abs(Math.sin(angle * 8)) < 0.11) continue; // keep the concrete aisle gaps clear
-            var radiusX = innerX + 2.7;
-            var radiusZ = innerZ + 2.7;
-            var x = Math.cos(angle) * radiusX;
-            var z = Math.sin(angle) * radiusZ;
-            var y = seatY + 0.38;
-            var palette = Math.abs(Math.floor(angle * 37 + tier * 13)) % 3;
-            var key = palette === 0 ? 'crowdBlue' : palette === 1 ? 'crowdGold' : 'crowdLight';
-            this.box(key, x, y, z, 0.76, 0.82, 0.38);
-            this.box(key, x, y + 0.57, z, 0.42, 0.42, 0.42);
+        var tierX = 132 + tier * 6.3, tierZ = 112 + tier * 6.3;
+        var tierY = 2.5 + tier * 3.1;
+        for (var row = 0; row < 5; row++) {
+            var rowX = tierX + row * 1.26 + 0.62;
+            var rowZ = tierZ + row * 1.26 + 0.62;
+            for (var seg = 0; seg < segments; seg += 4) {
+                var angle = (seg + 1.6) / segments * Math.PI * 2;
+                if ((angle > 4.25 && angle < 5.17) || (angle > 1.11 && angle < 1.72)) continue;
+                var aisleAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+                if (Math.abs(Math.atan2(Math.sin(angle-aisleAngle), Math.cos(angle-aisleAngle))) < 0.04) continue;
+                var x = Math.cos(angle) * rowX, z = Math.sin(angle) * rowZ;
+                var y = tierY + row * 0.61 + 1.02;
+                var palette = Math.abs(Math.floor(angle * 37 + tier * 13 + row)) % 4;
+                var key = palette < 2 ? 'crowdBlue' : palette === 2 ? 'crowdGold' : 'crowdLight';
+                this.box(key, x, y, z, 0.61, 0.74, 0.34);
+                this.box(key, x, y + 0.5, z, 0.38, 0.38, 0.38);
+            }
         }
     }
 };
@@ -225,6 +256,8 @@ StadiumBuilder.prototype.buildPavilion = function () {
     this.box('facade', 0, 15, -158, 92, 27, 15);
     this.box('concrete', 0, 1.4, -147, 108, 2.8, 35);
     this.box('roof', 0, 30, -157, 112, 3, 24);
+    this.box('seatNavy', 0, 34.4, -148.7, 100, 8.0, 1.0);
+    this.box('trim', 0, 30.2, -144.7, 113, 0.75, 1.0);
     this.box('concrete', 0, 8.0, -149.8, 22, 13, 0.8);
     for (var i = -4; i <= 4; i++) {
         if (i === 0) continue;
@@ -239,6 +272,173 @@ StadiumBuilder.prototype.buildPavilion = function () {
     this.box('metal', 13, 3.1, -118.5, 1.0, 6.2, 1.0);
     this.box('metal', -13, 3.1, 118.5, 1.0, 6.2, 1.0);
     this.box('metal', 13, 3.1, 118.5, 1.0, 6.2, 1.0);
+};
+
+StadiumBuilder.prototype.buildSurroundings = function () {
+    // Chandigarh-inspired green belt, access loop, parking and a distant low-rise skyline.
+    this.annulus('park', 190, 172, 304, 278, -0.42, -0.2, 192);
+    this.annulus('road', 204, 187, 213, 196, -0.05, 0.22, 192);
+    this.annulus('roadMark', 208.5, 190.4, 209.1, 191.0, 0.23, 0.27, 192);
+    this.annulus('concrete', 214, 197, 219, 202, -0.03, 0.24, 192);
+    for (var tree = 0; tree < 72; tree++) {
+        var angle = tree / 72 * Math.PI * 2;
+        var rx = 229 + (tree % 3) * 2.2, rz = 209 + (tree % 3) * 2.2;
+        var x = Math.cos(angle) * rx, z = Math.sin(angle) * rz;
+        var height = 7.5 + (tree % 5) * 0.65;
+        this.box('treeTrunk', x, height * 0.31, z, 0.8, height * 0.62, 0.8);
+        this.cone('treeCanopy', x, height * 0.42, z, 3.7 + (tree % 3) * 0.35, height * 0.68, 8);
+    }
+    // Low-rise blocks form a soft skyline behind the floodlights; parking gaps are left on both sides.
+    for (var block = 0; block < 44; block++) {
+        var angle = block / 44 * Math.PI * 2 + 0.06;
+        var rx = 270 + (block % 4) * 4.5, rz = 246 + (block % 4) * 4.5;
+        var x = Math.cos(angle) * rx, z = Math.sin(angle) * rz;
+        var width = 9 + (block % 3) * 2.8, depth = 8 + (block % 4) * 2.0, height = 12 + (block % 6) * 4.4;
+        var yaw = -angle * 180 / Math.PI;
+        this.box('cityA', x, height / 2, z, width, height, depth);
+        var windowColor = block % 2 ? 'cityGlass' : 'cityB';
+        this.box(windowColor, x, height * 0.62, z - depth * 0.5 - 0.12, width * 0.74, 1.2, 0.16);
+    }
+    // Small parking courts and painted stall dividers on the east and west approaches.
+    for (var side = -1; side <= 1; side += 2) {
+        this.box('road', side * 252, 0.0, 0, 50, 0.32, 82);
+        for (var bay = -4; bay <= 4; bay++) this.box('roadMark', side * 252 + bay * 5.1, 0.19, 0, 0.16, 0.025, 69);
+        for (var car = 0; car < 9; car++) {
+            var carZ = -34 + car * 8;
+            this.box(car % 2 ? 'seatBlue' : 'trim', side * (239 + (car % 2) * 8), 0.8, carZ, 2.2, 1.35, 4.0);
+        }
+    }
+    // Low distant green ridges evoke the open Chandigarh horizon without adding external assets.
+    for (var hill = 0; hill < 12; hill++) {
+        var a = hill / 12 * Math.PI * 2;
+        var hx = Math.cos(a) * 385, hz = Math.sin(a) * 355;
+        this.hill(hx, hz, 48 + (hill % 3) * 12, 32 + (hill % 4) * 7, 26 + (hill % 5) * 5);
+    }
+};
+
+StadiumBuilder.prototype.cone = function (key, x, y, z, radius, height, sides) {
+    for (var i = 0; i < sides; i++) {
+        var a0 = i / sides * Math.PI * 2, a1 = (i + 1) / sides * Math.PI * 2;
+        this.triangle(key, [x + Math.cos(a0)*radius,y,z + Math.sin(a0)*radius], [x + Math.cos(a1)*radius,y,z + Math.sin(a1)*radius], [x,y+height,z]);
+    }
+};
+
+StadiumBuilder.prototype.hill = function (x, z, rx, rz, height) {
+    var sides = 9, offset = (x + z) * 0.017;
+    for (var i = 0; i < sides; i++) {
+        var a0 = i / sides * Math.PI * 2 + offset, a1 = (i + 1) / sides * Math.PI * 2 + offset;
+        var p0 = [x + Math.cos(a0)*rx, 0, z + Math.sin(a0)*rz];
+        var p1 = [x + Math.cos(a1)*rx, 0, z + Math.sin(a1)*rz];
+        var p2 = [x + Math.cos(a1)*rx*0.48, height*0.58, z + Math.sin(a1)*rz*0.48];
+        var p3 = [x + Math.cos(a0)*rx*0.48, height*0.58, z + Math.sin(a0)*rz*0.48];
+        this.quad('park', p0, p1, p2, p3);
+        this.triangle('park', p3, p2, [x + Math.cos(offset + (i+0.5)/sides*Math.PI*2)*rx*0.12,height,z + Math.sin(offset + (i+0.5)/sides*Math.PI*2)*rz*0.12]);
+    }
+};
+
+StadiumBuilder.prototype.canvasTexture = function (canvas, name, repeatU) {
+    var texture = new pc.Texture(this.app.graphicsDevice, { width: canvas.width, height: canvas.height, format: pc.PIXELFORMAT_RGBA8, mipmaps: true });
+    texture.name = name;
+    if (this.app.graphicsDevice.supportsHtmlTextures) {
+        texture.setSource(canvas);
+    } else {
+        var pixels = texture.lock();
+        pixels.set(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data);
+        texture.unlock();
+    }
+    texture.minFilter = pc.FILTER_LINEAR_MIPMAP_LINEAR;
+    texture.magFilter = pc.FILTER_LINEAR;
+    texture.addressU = repeatU ? pc.ADDRESS_REPEAT : pc.ADDRESS_CLAMP_TO_EDGE;
+    texture.addressV = pc.ADDRESS_CLAMP_TO_EDGE;
+    texture.upload();
+    return texture;
+};
+
+StadiumBuilder.prototype.buildAtmosphere = function () {
+    var canvas = document.createElement('canvas');
+    canvas.width = 1024; canvas.height = 512;
+    var ctx = canvas.getContext('2d');
+    var gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#3178bd');
+    gradient.addColorStop(0.36, '#5e9fd3');
+    gradient.addColorStop(0.75, '#a7cee8');
+    gradient.addColorStop(1, '#d9e9f2');
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Soft, hand-authored cloud wisps and a warm sun glow are generated locally.
+    ctx.filter = 'blur(13px)';
+    for (var cloud = 0; cloud < 15; cloud++) {
+        var cx = (cloud * 173 + 79) % canvas.width, cy = 288 + (cloud % 5) * 24;
+        var glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 86 + (cloud % 4) * 13);
+        glow.addColorStop(0, 'rgba(255,255,255,0.35)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(cx, cy, 104, 24 + cloud % 3 * 5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.filter = 'none';
+    var sun = ctx.createRadialGradient(766, 104, 6, 766, 104, 92);
+    sun.addColorStop(0, 'rgba(255,248,210,0.85)'); sun.addColorStop(0.14, 'rgba(255,239,189,0.42)'); sun.addColorStop(1, 'rgba(255,239,189,0)');
+    ctx.fillStyle = sun; ctx.fillRect(660, 0, 212, 212);
+
+    var texture = this.canvasTexture(canvas, 'Procedural daytime sky canvas', true);
+    var sky = this.materials.sky = new pc.StandardMaterial();
+    sky.name = 'Generated clear blue Chandigarh daytime sky';
+    sky.diffuse = new pc.Color(1,1,1); sky.emissive = new pc.Color(1,1,1); sky.emissiveMap = texture;
+    sky.useLighting = false; sky.cull = pc.CULLFACE_NONE; sky.depthWrite = false; sky.update();
+
+    var g = this.group('sky'), radius = 920, rings = 30, segments = 128, maxAngle = Math.PI * 0.495;
+    for (var ring = 0; ring <= rings; ring++) {
+        var polar = maxAngle * ring / rings;
+        for (var seg = 0; seg <= segments; seg++) {
+            var azimuth = seg / segments * Math.PI * 2;
+            g.positions.push(radius*Math.sin(polar)*Math.cos(azimuth), radius*Math.cos(polar), radius*Math.sin(polar)*Math.sin(azimuth));
+            g.uvs.push(seg / segments, ring / rings);
+        }
+    }
+    for (var row = 0; row < rings; row++) for (var col = 0; col < segments; col++) {
+        var i0 = row*(segments+1)+col, i1 = i0+1, i2 = i0+segments+2, i3 = i0+segments+1;
+        g.indices.push(i0,i1,i2,i0,i2,i3);
+    }
+};
+
+StadiumBuilder.prototype.buildSignage = function () {
+    var canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 128;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#092946'; ctx.fillRect(0,0,1024,128);
+    ctx.strokeStyle = '#e3bf70'; ctx.lineWidth = 8; ctx.strokeRect(8,8,1008,112);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f3e6bc'; ctx.font = 'bold 34px system-ui'; ctx.fillText('MAHARAJA YADAVINDRA SINGH',512,43);
+    ctx.fillStyle = '#d9ecf5'; ctx.font = 'bold 25px system-ui'; ctx.fillText('INTERNATIONAL CRICKET STADIUM · NEW CHANDIGARH',512,86);
+    var texture = this.canvasTexture(canvas, 'Pavilion sign canvas', false);
+    var material = new pc.StandardMaterial(); material.name = 'Main pavilion stadium name sign'; material.diffuse = new pc.Color(1,1,1); material.emissive = new pc.Color(1,1,1); material.emissiveMap = texture; material.useLighting = false; material.cull = pc.CULLFACE_NONE; material.update();
+    var mesh = new pc.Mesh(this.app.graphicsDevice);
+    var z = -148.05, y0 = 30.55, y1 = 38.25, x0 = -48, x1 = 48;
+    var positions = [x0,y0,z,x1,y0,z,x1,y1,z,x0,y1,z], indices = [0,1,2,0,2,3], uvs = [0,1,1,1,1,0,0,0];
+    mesh.setPositions(positions); mesh.setIndices(indices); mesh.setUvs(0,uvs); mesh.setNormals(pc.calculateNormals(positions,indices)); mesh.update(pc.PRIMITIVE_TRIANGLES);
+    var sign = new pc.Entity('New Chandigarh stadium name sign');
+    sign.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material)]}); sign.tags.add('stadium'); this.app.root.addChild(sign);
+};
+
+StadiumBuilder.prototype.configureDaylight = function () {
+    this.app.scene.ambientLight = new pc.Color(0.66,0.72,0.81);
+    this.app.scene.exposure = 1.08;
+    this.app.scene.fog.type = pc.FOG_LINEAR;
+    this.app.scene.fogStart = 320; this.app.scene.fogEnd = 850;
+    this.app.scene.fogColor = new pc.Color(0.70,0.82,0.91);
+    var sun = this.app.root.findByName('Light');
+    if (sun && sun.light) {
+        sun.light.color = new pc.Color(1.0,0.95,0.87);
+        sun.light.intensity = 1.8;
+        sun.light.castShadows = false;
+    }
+    var fill = this.app.root.findByName('Pitch daylight fill');
+    if (!fill) {
+        fill = new pc.Entity('Pitch daylight fill');
+        fill.setPosition(0, 34, 0);
+        fill.lookAt(0, 0, 0);
+        fill.addComponent('light', {
+            type: 'spot', color: new pc.Color(0.78,0.88,1.0), intensity: 2.2, range: 92,
+            innerConeAngle: 42, outerConeAngle: 76, castShadows: false
+        });
+        this.app.root.addChild(fill);
+    }
 };
 
 StadiumBuilder.prototype.buildFloodlights = function () {
@@ -277,15 +477,18 @@ StadiumBuilder.prototype.commitMeshes = function () {
     var app = this.app;
     var names = {
         grass:'Outfield', grassAlt:'MownBands', pitch:'Pitch', line:'PitchMarkings', boundary:'BoundaryRope', wicket:'Wickets',
-        seatBlue:'BlueSeatingBowl', seatRed:'RedSeatingBowl', concrete:'AislesAndConcourse',
+        seatBlue:'BlueSeatingBowl', seatRed:'RedSeatingBowl', seatNavy:'SeatBackDetails', stair:'StairTreads', concrete:'AislesAndConcourse', trim:'StadiumTrim',
         facade:'Pavilion', glass:'PavilionGlazing', roof:'RoofCanopy', metal:'Floodlights', lamp:'FloodlightPanels',
-        crowdBlue:'CrowdBlueShirts', crowdGold:'CrowdGoldShirts', crowdLight:'CrowdLightShirts'
+        crowdBlue:'CrowdBlueShirts', crowdGold:'CrowdGoldShirts', crowdLight:'CrowdLightShirts',
+        park:'LandscapeGroundAndRidges', road:'AccessRoads', roadMark:'RoadMarkings', treeTrunk:'LandscapeTreeTrunks', treeCanopy:'LandscapeTreeCanopy',
+        cityA:'DistantCivicBuildings', cityB:'DistantCivicDetails', cityGlass:'DistantBuildingWindows', sky:'ProceduralDaytimeSky'
     };
     Object.keys(this.groups).forEach(function (key) {
         var data = this.groups[key];
         if (!data.indices.length) return;
         var mesh = new pc.Mesh(app.graphicsDevice);
         mesh.setPositions(data.positions);
+        if (data.uvs && data.uvs.length) mesh.setUvs(0, data.uvs);
         mesh.setIndices(data.indices);
         mesh.setNormals(pc.calculateNormals(data.positions, data.indices));
         mesh.update(pc.PRIMITIVE_TRIANGLES);
@@ -305,9 +508,14 @@ StadiumBuilder.prototype.configureCameras = function () {
         overview.setEulerAngles(-27, 0, 0);
         overview.camera.fov = 48;
         overview.camera.farClip = 1200;
+        overview.camera.clearColor = new pc.Color(0.60,0.79,0.92);
     }
     this.ensureCamera('PitchCamera', [0, 24, 52], [-23, 180, 0], 48, false);
     this.ensureCamera('BoundaryCamera', [134, 10, 0], [-4, -90, 0], 64, false);
+    ['PlayerCamera','PitchCamera','BoundaryCamera'].forEach(function (name) {
+        var camera = this.app.root.findByName(name);
+        if (camera && camera.camera) { camera.camera.clearColor = new pc.Color(0.60,0.79,0.92); camera.camera.farClip = 1000; }
+    }, this);
 };
 
 StadiumBuilder.prototype.ensureCamera = function (name, position, rotation, fov, enabled) {

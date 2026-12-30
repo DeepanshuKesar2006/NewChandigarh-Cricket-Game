@@ -69,3 +69,23 @@ Open the local URL in a browser with WebGL/WebGPU support, check the console, ve
 - Browser screenshot/console — unavailable; Chrome computer-use permission was not granted. Visual movement, camera framing and in-browser behavior remain unverified.
 - Created `NewChandigarh_Cricket_Vite_Source.zip` with the source, assets, tests and docs, excluding generated dependencies/build/backups. `unzip -t` reported no errors. This is a Vite source archive, not a cloud Editor export archive.
 - Prepared a manual Editor port kit, passed `node --check` on its `.mjs` assets, and imported its bootstrap in Node. Both the full source archive and `NewChandigarh_PlayCanvas_Editor_Script_Port.zip` passed `unzip -t`; neither was imported into a cloud project.
+
+## Boundary and victory presentation (2026-12-29)
+
+- Added dedicated F/G timed boundary controls. The four shot uses a low trajectory; the six shot uses a lofted trajectory. Both bypass fielder pickup so the requested boundary attempt can reach the rope.
+- Added a physics-step test using the same integration code as BallSimulation: four bounces before the oval and six clears it, from either striker end.
+- Added transient confetti and FOUR/SIX callouts for boundary events. The match-complete card identifies the winning team, displays both innings' scores and the result margin, and triggers a longer confetti party.
+- `npm test` — passed, 14 tests. Syntax checks and local Editor-port bootstrap import — passed. `npm run build` — passed; the PlayCanvas engine chunk warning remains.
+- Browser visual/console verification remains unavailable. Confetti and the final overlay are code/build checked but not visually inspected in this session.
+
+## Stadium daylight, bowling targets and second innings (2026-12-30)
+
+- Added a procedurally generated daytime sky and cloud texture, stronger ambient and pitch fill light, visible stepped seating and stair treads, pavilion name signage, landscaped access roads, parking, trees, low-rise buildings and distant ridges.
+- Increased ambient response on player materials to brighten the batsman view under the stadium roof.
+- Bowling now offers pace choices from 90 to 162 km/h, line, length presets and a 2–16 m pitch spot slider. The marker and delivery trajectory use the selected spot.
+- The second innings begins after a four-second break, or immediately with the Bowl now button or Space.
+- `npm test` — passed, 16 tests, including target pitch validation from both ends at multiple speeds.
+- `npm run build` — passed, 1,408 modules transformed. Vite continues to report its existing large PlayCanvas engine chunk advisory.
+- `node --check src/scripts/stadiumBuilder.js` and Node ESM import of `GameRuntime.js` — passed.
+- Browser rendering and browser console could not be inspected because the browser access host is unavailable. The new sky texture, lighting and stadium detail are build checked but not visually verified.
+- The updated dev server is running at `http://127.0.0.1:5177/`. HTTP checks for `/`, `/src/scripts/stadiumBuilder.js` and `/src/game/GameRuntime.js` returned 200 on 2026-12-30.

@@ -7,6 +7,60 @@ export function deliveryPath(strikerEnd, speed) {
     return { strikerEnd: end, startZ: -end * 42, velocityZ: end * speed, wicketZ: end * 10, missZ: end * 16 };
 }
 
+export function pitchTarget(strikerEnd, distanceBeforeWicket = 8) {
+    const end = strikerEnd < 0 ? -1 : 1;
+    const distance = Math.max(2, Math.min(16, Number(distanceBeforeWicket) || 8));
+    return end * (10 - distance);
+}
+
+export function deliveryVelocity(strikerEnd, speed, distanceBeforeWicket = 8, targetX = 0, startHeight = 2.2) {
+    const path = deliveryPath(strikerEnd, speed);
+    const targetZ = pitchTarget(strikerEnd, distanceBeforeWicket);
+    const horizontalDistance = Math.abs(path.startZ - targetZ);
+    const flightTime = horizontalDistance / Math.max(1, speed);
+    const verticalVelocity = (BALL_PHYSICS.groundHeight - startHeight + 0.5 * BALL_PHYSICS.gravity * flightTime * flightTime) / flightTime;
+    return { velocity: [targetX / flightTime, verticalVelocity, path.velocityZ], targetZ, flightTime };
+}
+
+export function shotVelocity(strikerEnd, direction, power, boundaryRuns = 0) {
+    const end = strikerEnd < 0 ? -1 : 1;
+    if (boundaryRuns === 4) return [direction * 8, 5, -end * 52];
+    if (boundaryRuns === 6) return [direction * 9, 24, -end * 52];
+    return [direction * (power ? 9 : 5), power ? 10 : 5.2, -end * (power ? 22 : 17)];
+}
+
+export function simulateBallStep(position, velocity, dt, physics = BALL_PHYSICS, hasBounced = false, bounces = 0) {
+    const step = Math.min(dt, 0.05);
+    const nextPosition = position.slice();
+    const nextVelocity = velocity.slice();
+    nextVelocity[1] -= physics.gravity * step;
+    for (let axis = 0; axis < 3; axis++) nextPosition[axis] += nextVelocity[axis] * step;
+    let bounced = hasBounced;
+    let bounceCount = bounces;
+    if (nextPosition[1] <= physics.groundHeight) {
+        nextPosition[1] = physics.groundHeight;
+        if (nextVelocity[1] < -1.5) {
+            nextVelocity[1] = -nextVelocity[1] * (bounced ? physics.laterBounce : physics.firstBounce);
+            nextVelocity[0] *= physics.lateralBounceRetention;
+            nextVelocity[2] *= physics.horizontalBounceRetention;
+            bounced = true;
+            bounceCount += 1;
+        } else {
+            nextVelocity[1] = 0;
+            const horizontal = Math.hypot(nextVelocity[0], nextVelocity[2]);
+            const reduced = Math.max(0, horizontal - physics.rollingDeceleration * step);
+            const factor = horizontal > 0 ? reduced / horizontal : 0;
+            nextVelocity[0] *= factor;
+            nextVelocity[2] *= factor;
+        }
+    }
+    return { position: nextPosition, velocity: nextVelocity, hasBounced: bounced, bounces: bounceCount };
+}
+
+export function isBeyondBoundary(position, physics = BALL_PHYSICS) {
+    return (position[0] / physics.fieldBoundaryX) ** 2 + (position[2] / physics.fieldBoundaryZ) ** 2 >= 1;
+}
+
 export class BallSimulation {
     constructor(app, parent, physics = BALL_PHYSICS) {
         this.app = app;
@@ -40,14 +94,16 @@ export class BallSimulation {
         this.entity.enabled = false;
     }
 
-    deliver({ line = 'center', length = 'good', speed = 28, strikerEnd = -1 } = {}) {
+    deliver({ line = 'center', length = 'good', speed = 28, strikerEnd = -1, pitchDistance = 8 } = {}) {
         const lineOffset = line === 'left' ? -0.9 : line === 'right' ? 0.9 : line === 'wide-off' ? -4.3 : line === 'wide-leg' ? 4.3 : 0;
-        const vertical = length === 'short' ? 0.6 : length === 'full' ? 5.9 : 3.7;
         const path = deliveryPath(strikerEnd, speed);
+        const flight = deliveryVelocity(strikerEnd, speed, pitchDistance, lineOffset);
         this.strikerEnd = path.strikerEnd;
         this.missZ = path.missZ;
         this.position = [0, 2.2, path.startZ];
-        this.velocity = [lineOffset * 0.58, vertical, path.velocityZ];
+        this.velocity = flight.velocity;
+        this.pitchTargetZ = flight.targetZ;
+        this.pitchDistance = pitchDistance;
         this.deliveryLine = line;
         this.state = 'delivered';
         this.hasBounced = false;
@@ -57,40 +113,46 @@ export class BallSimulation {
         this.entity.setPosition(this.position[0], this.position[1], this.position[2]);
     }
 
-    strike(direction, power) {
+    strike(direction, power, boundaryRuns = 0) {
         if (this.state !== 'delivered') return false;
         this.state = 'struck';
         this.lastHitPosition = [this.position[0], this.position[1], this.position[2]];
-        this.velocity = [direction * (power ? 9 : 5), power ? 10.0 : 5.2, -this.strikerEnd * (power ? 22 : 17)];
+        this.velocity = shotVelocity(this.strikerEnd, direction, power, boundaryRuns);
+        this.boundaryRuns = boundaryRuns;
         this.hasBounced = false;
         return true;
     }
 
-    update(dt) {
-        if (this.state !== 'delivered' && this.state !== 'struck') return null;
-        const step = Math.min(dt, 0.05);
-        this.velocity[1] -= this.physics.gravity * step;
-        const old = this.position.slice();
-        for (let axis = 0; axis < 3; axis++) this.position[axis] += this.velocity[axis] * step;
-        this.travelDistance += Math.hypot(this.position[0] - old[0], this.position[2] - old[2]);
+    throwTo(target, duration = 0.52) {
+        this.state = 'thrown';
+        this.throwStart = this.position.slice();
+        this.throwStart[1] += 1.15;
+        this.throwTarget = target.slice();
+        this.throwElapsed = 0;
+        this.throwDuration = duration;
+        this.position = this.throwStart.slice();
+        this.velocity = [0, 0, 0];
+        this.entity.setPosition(...this.position);
+    }
 
-        if (this.position[1] <= this.physics.groundHeight) {
-            this.position[1] = this.physics.groundHeight;
-            if (this.velocity[1] < -1.5) {
-                this.velocity[1] = -this.velocity[1] * (this.hasBounced ? this.physics.laterBounce : this.physics.firstBounce);
-                this.velocity[0] *= this.physics.lateralBounceRetention;
-                this.velocity[2] *= this.physics.horizontalBounceRetention;
-                this.hasBounced = true;
-                this.bounces += 1;
-            } else {
-                this.velocity[1] = 0;
-                const horizontal = Math.hypot(this.velocity[0], this.velocity[2]);
-                const reduced = Math.max(0, horizontal - this.physics.rollingDeceleration * step);
-                const factor = horizontal > 0 ? reduced / horizontal : 0;
-                this.velocity[0] *= factor;
-                this.velocity[2] *= factor;
-            }
+    update(dt) {
+        if (this.state === 'thrown') {
+            this.throwElapsed += Math.min(dt, 0.05);
+            const t = Math.min(1, this.throwElapsed / this.throwDuration);
+            this.position = this.throwStart.map((value, index) => value + (this.throwTarget[index] - value) * t);
+            this.position[1] += Math.sin(t * Math.PI) * 2.0;
+            this.entity.setPosition(...this.position);
+            if (t >= 1) { this.position[1] = this.throwTarget[1]; this.entity.setPosition(...this.position); this.state = 'dead'; return { type: 'throw-complete' }; }
+            return null;
         }
+        if (this.state !== 'delivered' && this.state !== 'struck') return null;
+        const old = this.position.slice();
+        const next = simulateBallStep(this.position, this.velocity, dt, this.physics, this.hasBounced, this.bounces);
+        this.position = next.position;
+        this.velocity = next.velocity;
+        this.hasBounced = next.hasBounced;
+        this.bounces = next.bounces;
+        this.travelDistance += Math.hypot(this.position[0] - old[0], this.position[2] - old[2]);
         this.entity.setPosition(this.position[0], this.position[1], this.position[2]);
 
         if (this.state === 'delivered') {
@@ -109,8 +171,7 @@ export class BallSimulation {
             if (this.position[2] * this.strikerEnd > Math.abs(this.missZ)) return { type: this.deliveryLine.startsWith('wide-') ? 'wide' : 'missed' };
         }
         if (this.state === 'struck') {
-            const boundary = (this.position[0] / this.physics.fieldBoundaryX) ** 2 + (this.position[2] / this.physics.fieldBoundaryZ) ** 2 >= 1;
-            if (boundary) return { type: 'boundary', runs: this.hasBounced ? 4 : 6 };
+            if (isBeyondBoundary(this.position, this.physics)) return { type: 'boundary', runs: this.hasBounced ? 4 : 6 };
             if (Math.hypot(this.velocity[0], this.velocity[2]) < this.physics.stopSpeed && this.hasBounced) return { type: 'settled' };
         }
         return null;

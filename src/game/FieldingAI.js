@@ -3,6 +3,7 @@ export class FieldingAI {
         this.fielders = fielders;
         this.chaser = null;
         this.active = false;
+        this.elapsed = 0;
     }
 
     reset() {
@@ -12,6 +13,7 @@ export class FieldingAI {
 
     start(ball) {
         this.active = true;
+        this.elapsed = 0;
         let nearest = null;
         let nearestDistance = Infinity;
         for (const fielder of this.fielders) {
@@ -27,6 +29,7 @@ export class FieldingAI {
 
     update(dt, ball) {
         if (!this.active || !this.chaser || ball.state !== 'struck') return null;
+        this.elapsed += Math.min(dt, 0.05);
         const entity = this.chaser.entity;
         const pos = entity.getPosition();
         const dx = ball.position[0] - pos.x;
@@ -36,12 +39,19 @@ export class FieldingAI {
             const step = Math.min(distance, this.chaser.runSpeed * Math.min(dt, 0.05));
             entity.setPosition(pos.x + dx / distance * step, 0, pos.z + dz / distance * step);
             entity.setEulerAngles(0, Math.atan2(dx, dz) * 180 / Math.PI, 0);
+            const gait = Math.sin(this.elapsed * 12) * 42;
+            if (entity.runParts) {
+                entity.runParts.leftArm.setLocalEulerAngles(gait, 0, -18);
+                entity.runParts.rightArm.setLocalEulerAngles(-gait, 0, 18);
+                entity.runParts.leftLeg.setLocalEulerAngles(-gait * 0.72, 0, 0);
+                entity.runParts.rightLeg.setLocalEulerAngles(gait * 0.72, 0, 0);
+            }
         }
         if (distance < 1.35 && ball.position[1] < 2.3) {
             const caught = !ball.hasBounced && ball.position[1] > 1.0;
-            ball.stop();
             this.active = false;
-            return { type: caught ? 'caught' : 'pickup', fielder: this.chaser.name };
+            if (caught) { ball.stop(); return { type: 'caught', fielder: this.chaser.name, fielderEntity: entity }; }
+            return { type: 'pickup', fielder: this.chaser.name, fielderEntity: entity };
         }
         return null;
     }

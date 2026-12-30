@@ -73,22 +73,29 @@ export function recordDelivery(current, outcome) {
     }
 
     const wicket = Boolean(outcome.wicket);
-    if (wicket) {
-        innings.wickets += 1;
-        innings.bowler.wickets += 1;
-        innings.dismissed.push({ ...innings.striker });
-        if (innings.wickets < innings.maxWickets) {
-            const batterIndex = innings.nextBatterNumber;
-            innings.striker = { name: innings.batterNames[batterIndex] || `${String.fromCharCode(65 + batterIndex)}. Batter`, runs: 0, balls: 0, fours: 0, sixes: 0 };
-            innings.nextBatterNumber += 1;
-        }
-    }
 
     // Odd completed runs change ends. Over completion changes ends as well.
     const completedRuns = wide || noBall || isBye ? batRuns + extraRuns : batRuns;
     if (completedRuns % 2 === 1) [innings.striker, innings.nonStriker] = [innings.nonStriker, innings.striker];
     const overCompleted = legal && innings.legalBalls % LEGAL_BALLS_PER_OVER === 0;
     if (overCompleted) [innings.striker, innings.nonStriker] = [innings.nonStriker, innings.striker];
+
+    // A run out can dismiss either batter. Apply completed-run and over-end
+    // changes first, then replace the batter who is actually dismissed.
+    if (wicket) {
+        innings.wickets += 1;
+        if (outcome.dismissalType !== 'run-out') innings.bowler.wickets += 1;
+        const dismissedIsNonStriker = outcome.dismissedPlayerName && outcome.dismissedPlayerName === innings.nonStriker.name;
+        const dismissed = dismissedIsNonStriker ? innings.nonStriker : innings.striker;
+        innings.dismissed.push({ ...dismissed });
+        if (innings.wickets < innings.maxWickets) {
+            const batterIndex = innings.nextBatterNumber;
+            const nextBatter = { name: innings.batterNames[batterIndex] || `${String.fromCharCode(65 + batterIndex)}. Batter`, runs: 0, balls: 0, fours: 0, sixes: 0 };
+            if (dismissedIsNonStriker) innings.nonStriker = nextBatter;
+            else innings.striker = nextBatter;
+            innings.nextBatterNumber += 1;
+        }
+    }
 
     innings.history.push({ deliveryId, runs: total, batRuns, extraType, wicket, legal, overIndex: Math.floor(Math.max(0, innings.legalBalls - (legal ? 1 : 0)) / LEGAL_BALLS_PER_OVER), label: outcome.label || (wicket ? 'Wicket' : total ? `${total} run${total === 1 ? '' : 's'}` : 'Dot ball') });
     innings.completed = innings.wickets >= innings.maxWickets || innings.legalBalls >= innings.oversLimit * LEGAL_BALLS_PER_OVER || (innings.target !== null && innings.runs >= innings.target);
